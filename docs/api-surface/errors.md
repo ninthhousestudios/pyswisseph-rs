@@ -1,0 +1,37 @@
+# api-surface shard: Error
+
+Extracted from swisseph.rs.dart/docs/api-surface.md @ swisseph-rs rev 14a1df68
+(= crates.io swisseph-rs 0.1.0). Generated shard — do not hand-edit; re-extract
+from the monolith on crate upgrades. Implementing task: pyswisseph-rs/4.
+
+## Error (→ lib/src/types/exception.dart, task /23)
+
+`src/error.rs`. `pub enum Error`, `#[derive(Debug)]`, implements `std::fmt::Display` +
+`std::error::Error`.
+
+```rust
+pub enum Error {
+    InvalidBody(i32),
+    UnsupportedFlags(CalcFlags),
+    InvalidHouseSystem(u8),
+    InvalidSiderealMode(i32),
+    InvalidCalendarType(i32),
+    InvalidDate { year: i32, month: i32, day: f64 },
+    EphemerisNotAvailable { body: Body, source: EphemerisSource },
+    BeyondEphemerisLimits { jd_tt: f64, start: f64, end: f64 },
+    FileNotFound(PathBuf),
+    FileFormat(String),
+    CircumpolarBody,
+    InvalidTime { hour: i32, minute: i32, second: f64 }, // second may be up to 61 (leap sec)
+    InvalidLeapSecond { year: i32, month: i32, day: i32 },
+    UnsupportedEphemeris(EphemerisSource),
+    SiderealModeRequiresFixedStars(SiderealMode),
+    CError(String), // catch-all, ported from C's string-buffer error reporting
+}
+```
+
+Crate-root alias: `pub type Result<T> = std::result::Result<T, Error>;` (in `lib.rs`).
+
+---
+
+

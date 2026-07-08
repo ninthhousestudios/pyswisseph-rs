@@ -1,11 +1,29 @@
 # pyswisseph-rs — agent operating instructions
 
 Python bindings for the `swisseph-rs` crate via PyO3 + maturin. PyPI name
-`pyswisseph-rs`, import name `swisseph_rs`. The spec is
-`../swisseph.rs.dart/docs/api-surface.md` (transliteration source of truth);
-the rules that govern how it maps to Python are in `CONTEXT.md`; the
-load-bearing decisions are `docs/adr/0001` and `0002`. Enforcement routing of
-every architectural claim: `docs/enforcement-ledger.md`.
+`pyswisseph-rs`, import name `swisseph_rs`. The spec is the task-aligned
+shard set in `docs/api-surface/` (vendored from the monolith in
+swisseph.rs.dart — see `docs/api-surface/README.md`); the rules that govern
+how it maps to Python are in `CONTEXT.md`; the load-bearing decisions are
+`docs/adr/0001` and `0002`. Enforcement routing of every architectural
+claim: `docs/enforcement-ledger.md`.
+
+## Session entry recipe (token discipline — follow it)
+
+An implementation-slice session reads, in full and in this order:
+
+1. Its yojana task (acceptance criteria + context_refs),
+2. This file and `CONTEXT.md`,
+3. `docs/wrapping-cookbook.md` (exists after checkpoint 1),
+4. Its own spec shard from `docs/api-surface/` (named in the task's
+   context_refs).
+
+Do **NOT** read the PRD, the full api-surface monolith in swisseph.rs.dart,
+the swisseph-rs Rust source, or sibling wrapper modules to infer
+conventions. If the cookbook plus your shard are insufficient to implement
+your slice, that is a bug in those docs: fix the doc as part of your slice,
+don't widen the read. (Exception: a shard that flags a known gap tells you
+exactly what to consult.)
 
 ## Invariants (bucket-c: not machine-enforced — hold the line in review)
 

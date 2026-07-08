@@ -11,6 +11,12 @@ PyO3 + maturin. PyPI name `pyswisseph-rs`, import name `swisseph_rs`.
 entry there. When the crate and the doc disagree, the doc is re-extracted, not
 patched ad hoc.
 
+**Spec shards** — task-aligned extracts of the monolith, vendored in
+`docs/api-surface/` (see its README for the shard→task map). Implementation
+sessions read only their shard, never the monolith (token economy). Shards
+are regenerated on re-extraction; hand edits are limited to recording known
+gaps.
+
 **Mapping rule** — a uniform construct-level rule (Rust enum → PyO3 enum,
 `bitflags` → IntFlag semantics, `Result` → exception, …) applied across the
 whole surface. The PRD specifies the rules table, not per-function designs.

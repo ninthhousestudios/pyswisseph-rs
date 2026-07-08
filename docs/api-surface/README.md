@@ -1,0 +1,31 @@
+# api-surface shards
+
+Task-aligned extracts of `../../../swisseph.rs.dart/docs/api-surface.md`
+(the transliteration monolith), pinned to swisseph-rs rev `14a1df683525`
+(= crates.io 0.1.0). Shards are generated artifacts: on a crate upgrade,
+re-extract the monolith first, then regenerate shards; never hand-edit a
+shard except to record a known gap.
+
+Scope (inherited from the monolith): the crate-root re-exported public API
+plus documented free-function modules. Pipeline-internal `pub mod`s are
+excluded. The monolith's FFI section (swisseph-ffi) is deliberately not
+sharded — out of scope per ADR 0001.
+
+| Shard | Implementing task | Contents |
+|---|---|---|
+| `errors.md` | /4 | `Error` enum |
+| `flags.md` | /5 | `CalcFlags` + all bitflags types |
+| `types.md` | /6 | `Body`, all enums, newtypes, small structs |
+| `config.md` | /7 | `EphemerisConfig`, `TopoPosition`, `AstroModels` |
+| `lifecycle.md` | /8 | `Ephemeris` construction/introspection, `CalcResult` |
+| `positions.md` | /10 | `calc` / `calc_ut` / `calc_pctr` (+ fixstar methods, duplicated in stars) |
+| `houses.md` | /11 | houses methods, `HouseResult`/`AscMc`, free fns |
+| `ayanamsa.md` | /12 | ayanamsa methods + free fns |
+| `date-time.md` | /13 | `date` free fns, `Ephemeris` time methods (⚠ sidereal_time gap noted inline) |
+| `math-format-azalt.md` | /14 | `math`, `format`, `azalt` modules + methods |
+| `eclipses.md` | /16 | eclipse/occultation families + result structs |
+| `riseset.md` | /17 | `rise_trans` family, `RiseSetResult` |
+| `crossings.md` | /18 | crossing families, `MoonCrossing`, free fns |
+| `phenomena.md` | /19 | `pheno`, `nod_aps`, orbital elements + structs |
+| `heliacal.md` | /20 | heliacal suite + detail section + result structs |
+| `stars.md` | /21 | fixstar methods, `Star`/`StarCatalog`, stars free fns |
