@@ -26,13 +26,14 @@ jobs:
           key: ephe-v1-sepl18-semo18-seas18-sefstars
 
       - name: Download ephemeris files
+        continue-on-error: true
         shell: bash
         run: |
           mkdir -p tests/ephe
           cd tests/ephe
-          base="https://www.astro.com/ftp/swisseph/ephe"
+          base="https://raw.githubusercontent.com/aloistr/swisseph/master/ephe"
           for f in sepl_18.se1 semo_18.se1 seas_18.se1 sefstars.txt; do
-            [ -f "$f" ] || curl -fsSL -o "$f" "$base/$f"
+            [ -f "$f" ] || curl -fsSL --retry 2 -o "$f" "$base/$f" || rm -f "$f"
           done
 
       - run: uv sync
