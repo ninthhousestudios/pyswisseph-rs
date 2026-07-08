@@ -26,6 +26,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         .set_item("swisseph_rs._native.flags", &flags_mod)?;
 
     m.add_class::<flags::CalcFlags>()?;
+    m.add_class::<flags::NodeBits>()?;
     m.add_class::<flags::EclipseFlags>()?;
     m.add_class::<flags::HeliacalFlags>()?;
     m.add_class::<flags::RiseSetFlags>()?;
