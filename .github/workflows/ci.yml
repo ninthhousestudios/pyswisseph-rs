@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Cache ephemeris files
+        uses: actions/cache@v4
+        with:
+          path: tests/ephe
+          key: ephe-v1-sepl18-semo18-seas18-sefstars
+
+      - name: Download ephemeris files
+        shell: bash
+        run: |
+          mkdir -p tests/ephe
+          cd tests/ephe
+          base="https://www.astro.com/ftp/swisseph/ephe"
+          for f in sepl_18.se1 semo_18.se1 seas_18.se1 sefstars.txt; do
+            [ -f "$f" ] || curl -fsSL -o "$f" "$base/$f"
+          done
+
+      - run: uv sync
+
+      - name: Build extension
+        run: uv run maturin develop --uv
+
+      - run: uv run pytest -v
