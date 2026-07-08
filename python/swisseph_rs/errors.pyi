@@ -22,7 +22,7 @@ class InvalidDate(SwissephError):
 
 class EphemerisNotAvailable(SwissephError):
     body: int
-    source: int
+    source: str
 
 class BeyondEphemerisLimits(SwissephError):
     jd_tt: float
@@ -48,7 +48,7 @@ class InvalidLeapSecond(SwissephError):
     day: int
 
 class UnsupportedEphemeris(SwissephError):
-    source: int
+    source: str
 
 class SiderealModeRequiresFixedStars(SwissephError):
     mode: int
@@ -56,4 +56,3 @@ class SiderealModeRequiresFixedStars(SwissephError):
 class CError(SwissephError):
     detail: str
 
-def _raise_variant(name: str) -> None: ...
