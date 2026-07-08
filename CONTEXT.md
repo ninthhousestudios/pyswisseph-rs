@@ -1,0 +1,54 @@
+# CONTEXT
+
+Ubiquitous language for `pyswisseph-rs` — Python bindings for the
+[`swisseph-rs`](https://github.com/ninthhousestudios/swisseph-rs) crate via
+PyO3 + maturin. PyPI name `pyswisseph-rs`, import name `swisseph_rs`.
+
+## Glossary
+
+**Transliteration source of truth** — `../swisseph.rs.dart/docs/api-surface.md`
+(pinned to a swisseph-rs rev). Every public Python symbol mirrors exactly one
+entry there. When the crate and the doc disagree, the doc is re-extracted, not
+patched ad hoc.
+
+**Mapping rule** — a uniform construct-level rule (Rust enum → PyO3 enum,
+`bitflags` → IntFlag semantics, `Result` → exception, …) applied across the
+whole surface. The PRD specifies the rules table, not per-function designs.
+
+**Deviation** — an enumerated, deliberate exception to strict 1:1 mirroring.
+Closed list; adding one requires updating this list and the PRD:
+1. `JdTt`/`JdUt1` newtypes → plain `float` (stubs carry `typing.NewType` aliases).
+2. `FictitiousId`/`AsteroidId`/`PlanetMoonId` → not exposed; `Body.asteroid()`
+   et al. subsume them.
+3. `Cow<EphemerisConfig>` returns collapse to owned copies.
+4. `Error` enum → exception hierarchy (`SwissephError` base + `errors`
+   submodule) instead of a mirrored class.
+
+**Top-level export rule** — `swisseph_rs`'s top-level namespace mirrors the
+crate root `pub use` list exactly. Free functions live only in submodules
+mirroring the Rust module tree (`swisseph_rs.date.julday`). `SwissephError`
+is the one top-level name with no crate-root counterpart.
+
+**Exception naming rule** — exception class name = Rust `Error` variant name,
+verbatim, in `swisseph_rs.errors` (`errors.InvalidBody`, `errors.FileNotFound`,
+`errors.CError`). No `-Error` suffixing, no special cases. All subclass
+`SwissephError`; each carries the variant's fields as attributes; `str(exc)`
+is the Rust `Display` output.
+
+**Construction rule** — strict 1:1: `Ephemeris(EphemerisConfig(...))`. No
+kwargs sugar on `Ephemeris`. `EphemerisConfig` is keyword-only, every field
+defaulted to the Rust `Default`, frozen after construction.
+
+**GIL rule** — every `Ephemeris` method and the constructor release the GIL
+while Rust runs; pure-math free functions do not.
+
+**Binding smoke test** — a pytest asserting a known-good spot value through a
+wrapped function. Tests the binding layer (conversion, defaults, errors),
+never re-derives astronomy — numerical truth is swisseph-rs's golden suite.
+
+**Parity test** — dev-only differential test comparing outputs against the C
+`pyswisseph` package within swisseph-rs's documented golden epsilons.
+Separate CI job; not part of the default test run.
+
+**Spot value** — a hardcoded expected output (e.g. J2000 Sun longitude)
+computed from the Rust crate itself, used by binding smoke tests.

@@ -1,0 +1,35 @@
+# sutra governance — seeded from PRD (yojana pyswisseph-rs/1) on 2026-07-07
+# via vidhi-sutra-seed. Enforcement routing of record: docs/enforcement-ledger.md.
+
+# ── Dependency seams ────────────────────────────────────────────────────────
+
+# ADR 0001 / PRD §Out of Scope: "The swisseph-ffi C-ABI surface — ignored
+# entirely." The bindings wrap the swisseph lib crate directly; the Dart-
+# oriented C ABI must never appear as a dependency or import.
+[[constraint]]
+name = "no-swisseph-ffi"
+kind = "forbidden_external"
+crates = ["swisseph-ffi"]
+severity = "blocking"
+provenance = "yojana:pyswisseph-rs/1 §Out of Scope; ADR 0001"
+
+# ── Deferred constraints ────────────────────────────────────────────────────
+
+# TRIGGER: at scaffold (pyswisseph-rs/2) — src/ layout exists; fix scope glob
+# if the wrapper modules land elsewhere, then uncomment and verify.
+# [[constraint]]
+# name = "wrapper-no-cycles"
+# kind = "no_cycles"
+# scope = "src/**"
+# severity = "blocking"
+# provenance = "skill default (vidhi-sutra-seed)"
+
+# TRIGGER: at first review checkpoint (pyswisseph-rs/9) — real fan-in data
+# exists; pick thresholds during vidhi-sutra-tend, then uncomment.
+# [[constraint]]
+# name = "wrapper-fan-in"
+# kind = "max_fan_in"
+# scope = "src/**"
+# threshold = 0  # set from FCA data at trigger time
+# severity = "blocking"
+# provenance = "skill default (vidhi-sutra-seed)"

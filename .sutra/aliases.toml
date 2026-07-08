@@ -1,0 +1,11 @@
+# Component aliases — seeded from PRD vocabulary (yojana pyswisseph-rs/1).
+# Paths reflect the planned layout; firm up at scaffold (pyswisseph-rs/2).
+# Symbol aliases come with real code (vidhi-sutra-tend at checkpoint 1).
+
+[component]
+"errors module" = "src/error.rs"
+"flags module" = "src/flags.rs"
+"types module" = "src/types.rs"
+"config module" = "src/config.rs"
+"ephemeris wrapper" = "src/ephemeris.rs"
+"python shell" = "python/swisseph_rs/"
