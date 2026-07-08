@@ -1,5 +1,6 @@
 use pyo3::prelude::*;
 
+mod config;
 mod date;
 pub(crate) mod errors;
 mod flags;
@@ -47,6 +48,17 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<types::SiderealMode>()?;
     m.add_class::<types::EphemerisSource>()?;
     m.add_class::<types::FictitiousBody>()?;
+
+    let config_mod = PyModule::new(py, "config")?;
+    config::register(&config_mod)?;
+    m.add_submodule(&config_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.config", &config_mod)?;
+
+    m.add_class::<config::EphemerisConfig>()?;
+    m.add_class::<config::TopoPosition>()?;
+    m.add_class::<config::AstroModels>()?;
 
     let date_mod = PyModule::new(py, "date")?;
     date::register(&date_mod)?;

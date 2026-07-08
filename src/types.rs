@@ -28,14 +28,18 @@ macro_rules! int_enum_pyclass {
 
             fn __int__(&self) -> i32 { self.0 as i32 }
 
-            fn __repr__(&self) -> String {
-                $(if self.0 == <$inner>::$variant {
-                    return format!(concat!(stringify!($wrapper), ".{}"), stringify!($py_name));
-                })*
-                format!(concat!(stringify!($wrapper), "({})"), self.0 as i32)
-            }
+            fn __repr__(&self) -> String { self.to_string() }
 
             $($($extra)*)?
+        }
+
+        impl std::fmt::Display for $wrapper {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                $(if self.0 == <$inner>::$variant {
+                    return write!(f, concat!(stringify!($wrapper), ".{}"), stringify!($py_name));
+                })*
+                write!(f, concat!(stringify!($wrapper), "({})"), self.0 as i32)
+            }
         }
     };
 }
@@ -60,11 +64,15 @@ macro_rules! repr_enum_pyclass {
 
             fn __int__(&self) -> i32 { self.0 as i32 }
 
-            fn __repr__(&self) -> String {
+            fn __repr__(&self) -> String { self.to_string() }
+        }
+
+        impl std::fmt::Display for $wrapper {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
                 $(if self.0 == <$inner>::$variant {
-                    return format!(concat!(stringify!($wrapper), ".{}"), stringify!($py_name));
+                    return write!(f, concat!(stringify!($wrapper), ".{}"), stringify!($py_name));
                 })*
-                format!(concat!(stringify!($wrapper), "({})"), self.0 as i32)
+                write!(f, concat!(stringify!($wrapper), "({})"), self.0 as i32)
             }
         }
     };
@@ -430,13 +438,19 @@ impl EphemerisSource {
     }
 
     fn __repr__(&self) -> String {
+        self.to_string()
+    }
+}
+
+impl std::fmt::Display for EphemerisSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         use swisseph::types::EphemerisSource as E;
         let name = match self.0 {
             E::Jpl => "JPL",
             E::Swiss => "SWISS",
             E::Moshier => "MOSHIER",
         };
-        format!("EphemerisSource.{name}")
+        write!(f, "EphemerisSource.{name}")
     }
 }
 

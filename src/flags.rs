@@ -8,7 +8,7 @@ macro_rules! bitflag_pyclass {
     ) => {
         #[pyclass(frozen, eq, hash)]
         #[derive(Clone, Copy, PartialEq, Eq, Hash)]
-        pub struct $name(u32);
+        pub struct $name(pub(crate) u32);
 
         #[pymethods]
         impl $name {
@@ -33,8 +33,12 @@ macro_rules! bitflag_pyclass {
             fn __bool__(&self) -> bool { self.0 != 0 }
             fn __contains__(&self, item: &Self) -> bool { (self.0 & item.0) == item.0 }
 
-            fn __repr__(&self) -> String {
-                format!("{}(0x{:x})", stringify!($name), self.0)
+            fn __repr__(&self) -> String { self.to_string() }
+        }
+
+        impl std::fmt::Display for $name {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(f, "{}(0x{:x})", stringify!($name), self.0)
             }
         }
     };

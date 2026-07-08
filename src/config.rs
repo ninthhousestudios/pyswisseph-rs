@@ -1,0 +1,405 @@
+use std::path::PathBuf;
+
+use pyo3::prelude::*;
+
+use crate::flags::SiderealBits;
+use crate::types::{
+    BiasModel, DeltaTModel, EphemerisSource, JplHorMode, JplHoraMode, NutationModel,
+    PrecessionModel, SiderealMode, SiderealTimeModel,
+};
+
+fn pathbuf_to_pypath<'py>(py: Python<'py>, p: &PathBuf) -> PyResult<Bound<'py, PyAny>> {
+    py.import("pathlib")?
+        .getattr("Path")?
+        .call1((p.to_string_lossy().as_ref(),))
+}
+
+// ---------------------------------------------------------------------------
+// TopoPosition
+// ---------------------------------------------------------------------------
+
+#[pyclass(frozen, get_all)]
+#[derive(Clone)]
+pub struct TopoPosition {
+    pub longitude: f64,
+    pub latitude: f64,
+    pub altitude: f64,
+}
+
+#[pymethods]
+impl TopoPosition {
+    #[new]
+    #[pyo3(signature = (*, longitude, latitude, altitude))]
+    fn py_new(longitude: f64, latitude: f64, altitude: f64) -> Self {
+        Self {
+            longitude,
+            latitude,
+            altitude,
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        self.to_string()
+    }
+}
+
+impl std::fmt::Display for TopoPosition {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "TopoPosition(longitude={}, latitude={}, altitude={})",
+            self.longitude, self.latitude, self.altitude
+        )
+    }
+}
+
+impl From<swisseph::config::TopoPosition> for TopoPosition {
+    fn from(t: swisseph::config::TopoPosition) -> Self {
+        Self {
+            longitude: t.longitude,
+            latitude: t.latitude,
+            altitude: t.altitude,
+        }
+    }
+}
+
+impl From<&TopoPosition> for swisseph::config::TopoPosition {
+    fn from(t: &TopoPosition) -> Self {
+        Self {
+            longitude: t.longitude,
+            latitude: t.latitude,
+            altitude: t.altitude,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// AstroModels
+// ---------------------------------------------------------------------------
+
+#[pyclass(frozen, get_all)]
+#[derive(Clone)]
+pub struct AstroModels {
+    pub delta_t: DeltaTModel,
+    pub prec_longterm: PrecessionModel,
+    pub prec_shortterm: PrecessionModel,
+    pub nutation: NutationModel,
+    pub bias: BiasModel,
+    pub jplhor_mode: JplHorMode,
+    pub jplhora_mode: JplHoraMode,
+    pub sidereal_time: SiderealTimeModel,
+}
+
+#[pymethods]
+impl AstroModels {
+    #[new]
+    #[pyo3(signature = (
+        *,
+        delta_t = None,
+        prec_longterm = None,
+        prec_shortterm = None,
+        nutation = None,
+        bias = None,
+        jplhor_mode = None,
+        jplhora_mode = None,
+        sidereal_time = None,
+    ))]
+    fn py_new(
+        delta_t: Option<DeltaTModel>,
+        prec_longterm: Option<PrecessionModel>,
+        prec_shortterm: Option<PrecessionModel>,
+        nutation: Option<NutationModel>,
+        bias: Option<BiasModel>,
+        jplhor_mode: Option<JplHorMode>,
+        jplhora_mode: Option<JplHoraMode>,
+        sidereal_time: Option<SiderealTimeModel>,
+    ) -> Self {
+        let d = swisseph::types::AstroModels::default();
+        Self {
+            delta_t: delta_t.unwrap_or(DeltaTModel(d.delta_t)),
+            prec_longterm: prec_longterm.unwrap_or(PrecessionModel(d.prec_longterm)),
+            prec_shortterm: prec_shortterm.unwrap_or(PrecessionModel(d.prec_shortterm)),
+            nutation: nutation.unwrap_or(NutationModel(d.nutation)),
+            bias: bias.unwrap_or(BiasModel(d.bias)),
+            jplhor_mode: jplhor_mode.unwrap_or(JplHorMode(d.jplhor_mode)),
+            jplhora_mode: jplhora_mode.unwrap_or(JplHoraMode(d.jplhora_mode)),
+            sidereal_time: sidereal_time.unwrap_or(SiderealTimeModel(d.sidereal_time)),
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        self.to_string()
+    }
+}
+
+impl std::fmt::Display for AstroModels {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "AstroModels(delta_t={}, prec_longterm={}, prec_shortterm={}, nutation={}, bias={}, jplhor_mode={}, jplhora_mode={}, sidereal_time={})",
+            self.delta_t,
+            self.prec_longterm,
+            self.prec_shortterm,
+            self.nutation,
+            self.bias,
+            self.jplhor_mode,
+            self.jplhora_mode,
+            self.sidereal_time,
+        )
+    }
+}
+
+impl From<swisseph::types::AstroModels> for AstroModels {
+    fn from(a: swisseph::types::AstroModels) -> Self {
+        Self {
+            delta_t: DeltaTModel(a.delta_t),
+            prec_longterm: PrecessionModel(a.prec_longterm),
+            prec_shortterm: PrecessionModel(a.prec_shortterm),
+            nutation: NutationModel(a.nutation),
+            bias: BiasModel(a.bias),
+            jplhor_mode: JplHorMode(a.jplhor_mode),
+            jplhora_mode: JplHoraMode(a.jplhora_mode),
+            sidereal_time: SiderealTimeModel(a.sidereal_time),
+        }
+    }
+}
+
+impl From<&AstroModels> for swisseph::types::AstroModels {
+    fn from(a: &AstroModels) -> Self {
+        Self {
+            delta_t: a.delta_t.0,
+            prec_longterm: a.prec_longterm.0,
+            prec_shortterm: a.prec_shortterm.0,
+            nutation: a.nutation.0,
+            bias: a.bias.0,
+            jplhor_mode: a.jplhor_mode.0,
+            jplhora_mode: a.jplhora_mode.0,
+            sidereal_time: a.sidereal_time.0,
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// EphemerisConfig
+// ---------------------------------------------------------------------------
+
+#[pyclass(frozen)]
+#[derive(Clone)]
+pub struct EphemerisConfig {
+    #[pyo3(get)]
+    ephemeris_source: EphemerisSource,
+    ephe_path: Option<PathBuf>,
+    #[pyo3(get)]
+    jpl_filename: Option<String>,
+    #[pyo3(get)]
+    sidereal_mode: Option<SiderealMode>,
+    #[pyo3(get)]
+    sidereal_t0: f64,
+    #[pyo3(get)]
+    sidereal_ayan_t0: f64,
+    #[pyo3(get)]
+    sidereal_bits: SiderealBits,
+    #[pyo3(get)]
+    sidereal_t0_is_ut: bool,
+    #[pyo3(get)]
+    topographic: Option<TopoPosition>,
+    #[pyo3(get)]
+    astro_models: AstroModels,
+    #[pyo3(get)]
+    tidal_acceleration: Option<f64>,
+    #[pyo3(get)]
+    delta_t_userdef: Option<f64>,
+    #[pyo3(get)]
+    extra_leap_seconds: Vec<i32>,
+    leap_seconds_file: Option<PathBuf>,
+    #[pyo3(get)]
+    asteroid_numbers: Vec<i32>,
+    #[pyo3(get)]
+    planet_moon_numbers: Vec<i32>,
+}
+
+#[pymethods]
+impl EphemerisConfig {
+    #[new]
+    #[pyo3(signature = (
+        *,
+        ephemeris_source = None,
+        ephe_path = None,
+        jpl_filename = None,
+        sidereal_mode = None,
+        sidereal_t0 = 0.0,
+        sidereal_ayan_t0 = 0.0,
+        sidereal_bits = None,
+        sidereal_t0_is_ut = false,
+        topographic = None,
+        astro_models = None,
+        tidal_acceleration = None,
+        delta_t_userdef = None,
+        extra_leap_seconds = Vec::new(),
+        leap_seconds_file = None,
+        asteroid_numbers = Vec::new(),
+        planet_moon_numbers = Vec::new(),
+    ))]
+    #[allow(clippy::too_many_arguments)]
+    fn py_new(
+        ephemeris_source: Option<EphemerisSource>,
+        ephe_path: Option<PathBuf>,
+        jpl_filename: Option<String>,
+        sidereal_mode: Option<SiderealMode>,
+        sidereal_t0: f64,
+        sidereal_ayan_t0: f64,
+        sidereal_bits: Option<SiderealBits>,
+        sidereal_t0_is_ut: bool,
+        topographic: Option<TopoPosition>,
+        astro_models: Option<AstroModels>,
+        tidal_acceleration: Option<f64>,
+        delta_t_userdef: Option<f64>,
+        extra_leap_seconds: Vec<i32>,
+        leap_seconds_file: Option<PathBuf>,
+        asteroid_numbers: Vec<i32>,
+        planet_moon_numbers: Vec<i32>,
+    ) -> Self {
+        let d = swisseph::config::EphemerisConfig::default();
+        Self {
+            ephemeris_source: ephemeris_source.unwrap_or(EphemerisSource(d.ephemeris_source)),
+            ephe_path,
+            jpl_filename,
+            sidereal_mode,
+            sidereal_t0,
+            sidereal_ayan_t0,
+            sidereal_bits: sidereal_bits.unwrap_or(SiderealBits(d.sidereal_bits.bits())),
+            sidereal_t0_is_ut,
+            topographic,
+            astro_models: astro_models.unwrap_or_else(|| AstroModels::from(d.astro_models)),
+            tidal_acceleration,
+            delta_t_userdef,
+            extra_leap_seconds,
+            leap_seconds_file,
+            asteroid_numbers,
+            planet_moon_numbers,
+        }
+    }
+
+    #[getter]
+    fn ephe_path<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        self.ephe_path
+            .as_ref()
+            .map(|p| pathbuf_to_pypath(py, p))
+            .transpose()
+    }
+
+    #[getter]
+    fn leap_seconds_file<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        self.leap_seconds_file
+            .as_ref()
+            .map(|p| pathbuf_to_pypath(py, p))
+            .transpose()
+    }
+
+    fn __repr__(&self) -> String {
+        let ephe_path = match &self.ephe_path {
+            Some(p) => format!("Path('{}')", p.display()),
+            None => "None".into(),
+        };
+        let jpl_filename = match &self.jpl_filename {
+            Some(s) => format!("'{s}'"),
+            None => "None".into(),
+        };
+        let sidereal_mode = match &self.sidereal_mode {
+            Some(m) => m.to_string(),
+            None => "None".into(),
+        };
+        let topographic = match &self.topographic {
+            Some(t) => format!("{t}"),
+            None => "None".into(),
+        };
+        let tidal_acceleration = match self.tidal_acceleration {
+            Some(v) => v.to_string(),
+            None => "None".into(),
+        };
+        let delta_t_userdef = match self.delta_t_userdef {
+            Some(v) => v.to_string(),
+            None => "None".into(),
+        };
+        let leap_seconds_file = match &self.leap_seconds_file {
+            Some(p) => format!("Path('{}')", p.display()),
+            None => "None".into(),
+        };
+        format!(
+            "EphemerisConfig(ephemeris_source={}, ephe_path={}, jpl_filename={}, sidereal_mode={}, sidereal_t0={}, sidereal_ayan_t0={}, sidereal_bits={}, sidereal_t0_is_ut={}, topographic={}, astro_models={}, tidal_acceleration={}, delta_t_userdef={}, extra_leap_seconds={:?}, leap_seconds_file={}, asteroid_numbers={:?}, planet_moon_numbers={:?})",
+            self.ephemeris_source,
+            ephe_path,
+            jpl_filename,
+            sidereal_mode,
+            self.sidereal_t0,
+            self.sidereal_ayan_t0,
+            self.sidereal_bits,
+            if self.sidereal_t0_is_ut { "True" } else { "False" },
+            topographic,
+            self.astro_models,
+            tidal_acceleration,
+            delta_t_userdef,
+            self.extra_leap_seconds,
+            leap_seconds_file,
+            self.asteroid_numbers,
+            self.planet_moon_numbers,
+        )
+    }
+}
+
+impl From<swisseph::config::EphemerisConfig> for EphemerisConfig {
+    fn from(c: swisseph::config::EphemerisConfig) -> Self {
+        Self {
+            ephemeris_source: EphemerisSource(c.ephemeris_source),
+            ephe_path: c.ephe_path,
+            jpl_filename: c.jpl_filename,
+            sidereal_mode: c.sidereal_mode.map(SiderealMode),
+            sidereal_t0: c.sidereal_t0,
+            sidereal_ayan_t0: c.sidereal_ayan_t0,
+            sidereal_bits: SiderealBits(c.sidereal_bits.bits()),
+            sidereal_t0_is_ut: c.sidereal_t0_is_ut,
+            topographic: c.topographic.map(TopoPosition::from),
+            astro_models: AstroModels::from(c.astro_models),
+            tidal_acceleration: c.tidal_acceleration,
+            delta_t_userdef: c.delta_t_userdef,
+            extra_leap_seconds: c.extra_leap_seconds,
+            leap_seconds_file: c.leap_seconds_file,
+            asteroid_numbers: c.asteroid_numbers,
+            planet_moon_numbers: c.planet_moon_numbers,
+        }
+    }
+}
+
+impl From<&EphemerisConfig> for swisseph::config::EphemerisConfig {
+    fn from(c: &EphemerisConfig) -> Self {
+        Self {
+            ephemeris_source: c.ephemeris_source.0,
+            ephe_path: c.ephe_path.clone(),
+            jpl_filename: c.jpl_filename.clone(),
+            sidereal_mode: c.sidereal_mode.map(|m| m.0),
+            sidereal_t0: c.sidereal_t0,
+            sidereal_ayan_t0: c.sidereal_ayan_t0,
+            sidereal_bits: swisseph::flags::SiderealBits::from_bits_retain(c.sidereal_bits.0),
+            sidereal_t0_is_ut: c.sidereal_t0_is_ut,
+            topographic: c.topographic.as_ref().map(Into::into),
+            astro_models: (&c.astro_models).into(),
+            tidal_acceleration: c.tidal_acceleration,
+            delta_t_userdef: c.delta_t_userdef,
+            extra_leap_seconds: c.extra_leap_seconds.clone(),
+            leap_seconds_file: c.leap_seconds_file.clone(),
+            asteroid_numbers: c.asteroid_numbers.clone(),
+            planet_moon_numbers: c.planet_moon_numbers.clone(),
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Module registration
+// ---------------------------------------------------------------------------
+
+pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<TopoPosition>()?;
+    m.add_class::<AstroModels>()?;
+    m.add_class::<EphemerisConfig>()?;
+    Ok(())
+}

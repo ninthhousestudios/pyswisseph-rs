@@ -14,8 +14,11 @@ from swisseph_rs._native import (
     SiderealMode,
     EphemerisSource,
     FictitiousBody,
+    EphemerisConfig,
+    TopoPosition,
+    AstroModels,
 )
-from swisseph_rs import date, errors, flags, types
+from swisseph_rs import config, date, errors, flags, types
 
 __all__ = [
     "SwissephError",
@@ -33,6 +36,10 @@ __all__ = [
     "SiderealMode",
     "EphemerisSource",
     "FictitiousBody",
+    "EphemerisConfig",
+    "TopoPosition",
+    "AstroModels",
+    "config",
     "date",
     "errors",
     "flags",
