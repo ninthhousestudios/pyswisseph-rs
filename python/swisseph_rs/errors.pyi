@@ -1,0 +1,59 @@
+class SwissephError(Exception): ...
+
+class InvalidBody(SwissephError):
+    id: int
+
+class UnsupportedFlags(SwissephError):
+    flags: int
+
+class InvalidHouseSystem(SwissephError):
+    code: int
+
+class InvalidSiderealMode(SwissephError):
+    id: int
+
+class InvalidCalendarType(SwissephError):
+    id: int
+
+class InvalidDate(SwissephError):
+    year: int
+    month: int
+    day: float
+
+class EphemerisNotAvailable(SwissephError):
+    body: int
+    source: int
+
+class BeyondEphemerisLimits(SwissephError):
+    jd_tt: float
+    start: float
+    end: float
+
+class FileNotFound(SwissephError):
+    path: str
+
+class FileFormat(SwissephError):
+    detail: str
+
+class CircumpolarBody(SwissephError): ...
+
+class InvalidTime(SwissephError):
+    hour: int
+    minute: int
+    second: float
+
+class InvalidLeapSecond(SwissephError):
+    year: int
+    month: int
+    day: int
+
+class UnsupportedEphemeris(SwissephError):
+    source: int
+
+class SiderealModeRequiresFixedStars(SwissephError):
+    mode: int
+
+class CError(SwissephError):
+    detail: str
+
+def _raise_variant(name: str) -> None: ...
