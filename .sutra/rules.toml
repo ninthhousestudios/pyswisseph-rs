@@ -15,14 +15,12 @@ provenance = "yojana:pyswisseph-rs/1 §Out of Scope; ADR 0001"
 
 # ── Deferred constraints ────────────────────────────────────────────────────
 
-# TRIGGER: at scaffold (pyswisseph-rs/2) — src/ layout exists; fix scope glob
-# if the wrapper modules land elsewhere, then uncomment and verify.
-# [[constraint]]
-# name = "wrapper-no-cycles"
-# kind = "no_cycles"
-# scope = "src/**"
-# severity = "blocking"
-# provenance = "skill default (vidhi-sutra-seed)"
+[[constraint]]
+name = "wrapper-no-cycles"
+kind = "no_cycles"
+scope = "src/**"
+severity = "blocking"
+provenance = "skill default (vidhi-sutra-seed)"
 
 # TRIGGER: at first review checkpoint (pyswisseph-rs/9) — real fan-in data
 # exists; pick thresholds during vidhi-sutra-tend, then uncomment.
