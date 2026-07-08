@@ -3,6 +3,7 @@ use pyo3::prelude::*;
 mod date;
 pub(crate) mod errors;
 mod flags;
+mod types;
 
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -31,6 +32,20 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<flags::SiderealBits>()?;
     m.add_class::<flags::SplitDegFlags>()?;
     m.add_class::<flags::VisLimFlags>()?;
+
+    let types_mod = PyModule::new(py, "types")?;
+    types::register(&types_mod)?;
+    m.add_submodule(&types_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.types", &types_mod)?;
+
+    m.add_class::<types::Body>()?;
+    m.add_class::<types::CalendarType>()?;
+    m.add_class::<types::HouseSystem>()?;
+    m.add_class::<types::SiderealMode>()?;
+    m.add_class::<types::EphemerisSource>()?;
+    m.add_class::<types::FictitiousBody>()?;
 
     let date_mod = PyModule::new(py, "date")?;
     date::register(&date_mod)?;

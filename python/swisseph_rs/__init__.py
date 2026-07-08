@@ -7,8 +7,14 @@ from swisseph_rs._native import (
     SiderealBits,
     SplitDegFlags,
     VisLimFlags,
+    Body,
+    CalendarType,
+    HouseSystem,
+    SiderealMode,
+    EphemerisSource,
+    FictitiousBody,
 )
-from swisseph_rs import date, errors, flags
+from swisseph_rs import date, errors, flags, types
 
 __all__ = [
     "SwissephError",
@@ -19,7 +25,14 @@ __all__ = [
     "SiderealBits",
     "SplitDegFlags",
     "VisLimFlags",
+    "Body",
+    "CalendarType",
+    "HouseSystem",
+    "SiderealMode",
+    "EphemerisSource",
+    "FictitiousBody",
     "date",
     "errors",
     "flags",
+    "types",
 ]
