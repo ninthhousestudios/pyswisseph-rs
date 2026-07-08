@@ -11,6 +11,11 @@ plus documented free-function modules. Pipeline-internal `pub mod`s are
 excluded. The monolith's FFI section (swisseph-ffi) is deliberately not
 sharded — out of scope per ADR 0001.
 
+Note: annotations like `(→ lib/src/types/, task /23)` inside shard bodies
+are swisseph.rs.dart's Dart-side task routing (all completed there) —
+ignore them. The authoritative task for a shard is the `Implementing task:
+pyswisseph-rs/N` line in its header.
+
 | Shard | Implementing task | Contents |
 |---|---|---|
 | `errors.md` | /4 | `Error` enum |
