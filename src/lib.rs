@@ -65,6 +65,22 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<types::RefracDir>()?;
     m.add_class::<types::AzAltDir>()?;
     m.add_class::<types::HorDir>()?;
+    m.add_class::<types::BiasModel>()?;
+    m.add_class::<types::DegreeParts>()?;
+    m.add_class::<types::DeltaTModel>()?;
+    m.add_class::<types::Epsilon>()?;
+    m.add_class::<types::FileData>()?;
+    m.add_class::<types::FileDataKind>()?;
+    m.add_class::<types::FrameTransform>()?;
+    m.add_class::<types::JplHorMode>()?;
+    m.add_class::<types::JplHoraMode>()?;
+    m.add_class::<types::Nutation>()?;
+    m.add_class::<types::NutationModel>()?;
+    m.add_class::<types::PrecessionDirection>()?;
+    m.add_class::<types::PrecessionModel>()?;
+    m.add_class::<types::SiderealTimeModel>()?;
+    m.add_class::<types::UtcComponents>()?;
+    m.add_class::<types::UtcToJd>()?;
 
     let config_mod = PyModule::new(py, "config")?;
     config::register(&config_mod)?;
