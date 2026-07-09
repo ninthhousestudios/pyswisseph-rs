@@ -29,6 +29,13 @@ Closed list; adding one requires updating this list and the PRD:
 3. `Cow<EphemerisConfig>` returns collapse to owned copies.
 4. `Error` enum → exception hierarchy (`SwissephError` base + `errors`
    submodule) instead of a mirrored class.
+5. `Result<(T, CalcFlags)>` returns collapse to `T` with an added
+   `flags_used: CalcFlags` field (applies to `CalcResult` and `Phenomena`).
+6. `EphemerisConfig::set_sidereal_mode(&mut self, …)` is not exposed;
+   frozen pyclasses prohibit `&mut self`. The functionality is available
+   through `EphemerisConfig` constructor kwargs (`sidereal_mode`,
+   `sidereal_t0`, `sidereal_ayan_t0`, `sidereal_bits`,
+   `sidereal_t0_is_ut`).
 
 **Top-level export rule** — `swisseph_rs`'s top-level namespace mirrors the
 crate root `pub use` list exactly. Free functions live only in submodules

@@ -3,7 +3,7 @@ import pytest
 from swisseph_rs.flags import (
     CalcFlags,
     SiderealBits,
-    NodeBits,
+    NodApsMethod,
     EclipseFlags,
     RiseSetFlags,
     SplitDegFlags,
@@ -14,7 +14,7 @@ from swisseph_rs.flags import (
 ALL_FLAG_TYPES = [
     CalcFlags,
     SiderealBits,
-    NodeBits,
+    NodApsMethod,
     EclipseFlags,
     RiseSetFlags,
     SplitDegFlags,
@@ -140,7 +140,7 @@ VIS_LIM_FLAGS_CONSTANTS = {
 ALL_CONSTANTS = [
     (CalcFlags, CALC_FLAGS_CONSTANTS),
     (SiderealBits, SIDEREAL_BITS_CONSTANTS),
-    (NodeBits, NODE_BITS_CONSTANTS),
+    (NodApsMethod, NODE_BITS_CONSTANTS),
     (EclipseFlags, ECLIPSE_FLAGS_CONSTANTS),
     (RiseSetFlags, RISE_SET_FLAGS_CONSTANTS),
     (SplitDegFlags, SPLIT_DEG_FLAGS_CONSTANTS),

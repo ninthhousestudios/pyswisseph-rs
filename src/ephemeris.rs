@@ -6,7 +6,7 @@ use crate::eclipse::{
     SolarEclipseGlobal, SolarEclipseLocal,
 };
 use crate::errors::to_pyerr;
-use crate::flags::{CalcFlags, EclipseFlags, HeliacalFlags, NodeBits, RiseSetFlags};
+use crate::flags::{CalcFlags, EclipseFlags, HeliacalFlags, NodApsMethod, RiseSetFlags};
 use crate::heliacal::{
     HeliacalAngleResult, HeliacalEvent, HeliacalEventType, HeliacalPheno, VisLimitResult,
 };
@@ -1157,7 +1157,7 @@ impl Ephemeris {
         tjd_et: f64,
         body: &Body,
         flags: &CalcFlags,
-        method: &NodeBits,
+        method: &NodApsMethod,
     ) -> PyResult<NodesApsides> {
         let rust_body = body.0;
         let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
@@ -1180,7 +1180,7 @@ impl Ephemeris {
         tjd_ut: f64,
         body: &Body,
         flags: &CalcFlags,
-        method: &NodeBits,
+        method: &NodApsMethod,
     ) -> PyResult<NodesApsides> {
         let rust_body = body.0;
         let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);

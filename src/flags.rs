@@ -79,7 +79,7 @@ bitflag_pyclass!(SiderealBits {
     PREC_ORIG      = 8192,
 });
 
-bitflag_pyclass!(NodeBits {
+bitflag_pyclass!(NodApsMethod {
     MEAN     = 1,
     OSCU     = 2,
     OSCU_BAR = 4,
@@ -162,7 +162,7 @@ bitflag_pyclass!(VisLimFlags {
 pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<CalcFlags>()?;
     m.add_class::<SiderealBits>()?;
-    m.add_class::<NodeBits>()?;
+    m.add_class::<NodApsMethod>()?;
     m.add_class::<EclipseFlags>()?;
     m.add_class::<RiseSetFlags>()?;
     m.add_class::<SplitDegFlags>()?;

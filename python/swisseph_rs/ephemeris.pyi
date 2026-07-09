@@ -12,7 +12,7 @@ from swisseph_rs.eclipse import (
     SolarEclipseLocal,
 )
 from swisseph_rs.crossings import MoonCrossing
-from swisseph_rs.flags import CalcFlags, EclipseFlags, HeliacalFlags, NodeBits, RiseSetFlags
+from swisseph_rs.flags import CalcFlags, EclipseFlags, HeliacalFlags, NodApsMethod, RiseSetFlags
 from swisseph_rs.heliacal import (
     HeliacalAngleResult,
     HeliacalEvent,
@@ -46,11 +46,21 @@ class Ephemeris:
         Alias: ``swe_calc``
         """
         ...
+    def calc_with_config(
+        self, jd_tt: float, body: Body, flags: CalcFlags, config: EphemerisConfig
+    ) -> CalcResult:
+        """Same as :meth:`calc` but with an explicit config override."""
+        ...
     def calc_ut(self, jd_ut: float, body: Body, flags: CalcFlags) -> CalcResult:
         """Calculate positions of a body at a given Julian Day (UT).
 
         Alias: ``swe_calc_ut``
         """
+        ...
+    def calc_ut_with_config(
+        self, jd_ut: float, body: Body, flags: CalcFlags, config: EphemerisConfig
+    ) -> CalcResult:
+        """Same as :meth:`calc_ut` but with an explicit config override."""
         ...
     def calc_pctr(
         self, jd_tt: float, body: Body, center: Body, flags: CalcFlags
@@ -468,7 +478,7 @@ class Ephemeris:
         """UT-based :meth:`pheno_with_config`."""
         ...
     def nod_aps(
-        self, tjd_et: float, body: Body, flags: CalcFlags, method: NodeBits
+        self, tjd_et: float, body: Body, flags: CalcFlags, method: NodApsMethod
     ) -> NodesApsides:
         """Nodes and apsides at ``tjd_et`` (TT).
 
@@ -476,7 +486,7 @@ class Ephemeris:
         """
         ...
     def nod_aps_ut(
-        self, tjd_ut: float, body: Body, flags: CalcFlags, method: NodeBits
+        self, tjd_ut: float, body: Body, flags: CalcFlags, method: NodApsMethod
     ) -> NodesApsides:
         """UT-based :meth:`nod_aps`.
 

@@ -5,7 +5,7 @@ from swisseph_rs import (
     CalcFlags,
     Ephemeris,
     EphemerisConfig,
-    NodeBits,
+    NodApsMethod,
     NodesApsides,
     OrbitalElements,
     Phenomena,
@@ -79,7 +79,7 @@ class TestPheno:
 
 class TestNodAps:
     def test_mars_mean_nodes(self, eph):
-        mean = NodeBits.MEAN
+        mean = NodApsMethod.MEAN
         n = eph.nod_aps(J2000, Body.MARS, SWIEPH, mean)
         assert isinstance(n, NodesApsides)
         assert n.ascending[0] == pytest.approx(7.6738, abs=1e-3)
@@ -87,19 +87,19 @@ class TestNodAps:
         assert n.perihelion[0] == pytest.approx(313.2886, abs=1e-3)
 
     def test_mars_osculating(self, eph):
-        oscu = NodeBits.OSCU
+        oscu = NodApsMethod.OSCU
         n = eph.nod_aps(J2000, Body.MARS, SWIEPH, oscu)
         assert isinstance(n, NodesApsides)
         assert n.ascending[0] == pytest.approx(7.6767, abs=1e-3)
 
     def test_nod_aps_ut(self, eph):
-        mean = NodeBits.MEAN
+        mean = NodApsMethod.MEAN
         n = eph.nod_aps_ut(J2000, Body.MARS, SWIEPH, mean)
         assert isinstance(n, NodesApsides)
         assert n.ascending[0] == pytest.approx(7.67, abs=0.1)
 
     def test_tuple_fields_are_6_element(self, eph):
-        mean = NodeBits.MEAN
+        mean = NodApsMethod.MEAN
         n = eph.nod_aps(J2000, Body.MARS, SWIEPH, mean)
         assert len(n.ascending) == 6
         assert len(n.descending) == 6
@@ -107,19 +107,19 @@ class TestNodAps:
         assert len(n.aphelion) == 6
 
     def test_method_variants(self):
-        assert NodeBits.MEAN.__int__() == 1
-        assert NodeBits.OSCU.__int__() == 2
-        assert NodeBits.OSCU_BAR.__int__() == 4
-        assert NodeBits.FOPOINT.__int__() == 256
+        assert NodApsMethod.MEAN.__int__() == 1
+        assert NodApsMethod.OSCU.__int__() == 2
+        assert NodApsMethod.OSCU_BAR.__int__() == 4
+        assert NodApsMethod.FOPOINT.__int__() == 256
 
     def test_frozen(self, eph):
-        mean = NodeBits.MEAN
+        mean = NodApsMethod.MEAN
         n = eph.nod_aps(J2000, Body.MARS, SWIEPH, mean)
         with pytest.raises(AttributeError):
             n.ascending = (0.0,) * 6
 
     def test_repr(self, eph):
-        mean = NodeBits.MEAN
+        mean = NodApsMethod.MEAN
         n = eph.nod_aps(J2000, Body.MARS, SWIEPH, mean)
         r = repr(n)
         assert "NodesApsides(" in r

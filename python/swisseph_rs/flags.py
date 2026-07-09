@@ -1,7 +1,7 @@
 from swisseph_rs._native.flags import (
     CalcFlags,
     SiderealBits,
-    NodeBits,
+    NodApsMethod,
     EclipseFlags,
     RiseSetFlags,
     SplitDegFlags,
@@ -12,7 +12,7 @@ from swisseph_rs._native.flags import (
 __all__ = [
     "CalcFlags",
     "SiderealBits",
-    "NodeBits",
+    "NodApsMethod",
     "EclipseFlags",
     "RiseSetFlags",
     "SplitDegFlags",

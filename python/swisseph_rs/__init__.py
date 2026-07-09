@@ -1,7 +1,7 @@
 from swisseph_rs._native import (
     SwissephError,
     CalcFlags,
-    NodeBits,
+    NodApsMethod,
     EclipseFlags,
     HeliacalFlags,
     RiseSetFlags,
@@ -69,7 +69,7 @@ from swisseph_rs import (
 __all__ = [
     "SwissephError",
     "CalcFlags",
-    "NodeBits",
+    "NodApsMethod",
     "EclipseFlags",
     "HeliacalFlags",
     "RiseSetFlags",

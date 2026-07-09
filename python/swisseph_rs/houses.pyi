@@ -78,11 +78,12 @@ def house_pos(
     geolat: float,
     eps: float,
     hsys: HouseSystem,
-    ecl_lon: float,
-    ecl_lat: float,
+    xpin: tuple[float, float],
     sundec: float | None = None,
 ) -> float:
     """Continuous house position (1.0..13.0) for a given ecliptic point.
+
+    ``xpin`` is ``(ecliptic_longitude, ecliptic_latitude)`` in degrees.
 
     Alias: ``swe_house_pos``
     """
