@@ -1,4 +1,4 @@
-from typing import final
+from typing import Never, Self, final
 
 from swisseph_rs.flags import EclipseFlags
 
@@ -26,6 +26,7 @@ class EclipseWhere:
     cos_umbra_half_angle: float
     cos_penumbra_half_angle: float
     flags: EclipseFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class EclipseHow:
@@ -41,6 +42,7 @@ class EclipseHow:
     saros_series: float
     saros_member: float
     flags: EclipseFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class SolarEclipseGlobal:
@@ -53,6 +55,7 @@ class SolarEclipseGlobal:
     time_centerline_begin: float
     time_centerline_end: float
     flags: EclipseFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class SolarEclipseLocal:
@@ -65,6 +68,7 @@ class SolarEclipseLocal:
     time_sunset: float
     attr: EclipseHow
     flags: EclipseFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class LunarEclipseHow:
@@ -77,6 +81,7 @@ class LunarEclipseHow:
     saros_series: float
     saros_member: float
     flags: EclipseFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class LunarEclipseGlobal:
@@ -88,6 +93,7 @@ class LunarEclipseGlobal:
     time_penumbral_begin: float
     time_penumbral_end: float
     flags: EclipseFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class LunarEclipseLocal:
@@ -102,6 +108,7 @@ class LunarEclipseLocal:
     time_moonset: float
     attr: LunarEclipseHow
     flags: EclipseFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class OccultGlobal:
@@ -114,6 +121,7 @@ class OccultGlobal:
     time_centerline_begin: float
     time_centerline_end: float
     flags: EclipseFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class OccultLocal:
@@ -126,3 +134,4 @@ class OccultLocal:
     time_set: float
     attr: EclipseHow
     flags: EclipseFlags
+    def __new__(cls, _: Never, /) -> Self: ...

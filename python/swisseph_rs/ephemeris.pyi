@@ -1,4 +1,4 @@
-from typing import Self, final
+from typing import Never, Self, final
 
 from swisseph_rs.azalt import AzAltDir, HorDir
 from swisseph_rs.config import EphemerisConfig
@@ -44,11 +44,13 @@ __all__ = [
 @final
 class RiseSetResult:
     time: float
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class CalcResult:
     data: tuple[float, float, float, float, float, float]
     flags_used: CalcFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class Ephemeris:

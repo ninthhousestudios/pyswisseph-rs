@@ -1,4 +1,4 @@
-from typing import final
+from typing import Never, Self, final
 
 from swisseph_rs.config import AstroModels
 from swisseph_rs.types import HouseSystem
@@ -23,7 +23,7 @@ class AscMc:
     coascendant_koch: float
     coascendant_munkasey: float
     polar_ascendant: float
-
+    def __new__(cls, _: Never, /) -> Self: ...
     def as_array(self) -> list[float]: ...
 
 @final
@@ -32,6 +32,7 @@ class HouseResult:
     cusp_speeds: list[float]
     ascmc: AscMc
     ascmc_speeds: AscMc
+    def __new__(cls, _: Never, /) -> Self: ...
 
 def houses_armc(
     armc: float,

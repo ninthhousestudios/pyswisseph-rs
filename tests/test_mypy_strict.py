@@ -71,3 +71,26 @@ def test_mypy_strict_snippet(tmp_path: Path) -> None:
     assert result.returncode == 0, (
         f"mypy --strict failed:\\n{result.stdout}\\n{result.stderr}"
     )
+
+
+def test_mypy_rejects_non_constructible(tmp_path: Path) -> None:
+    """Non-constructible pyclasses must be rejected by mypy."""
+    snippet = tmp_path / "check_neg.py"
+    snippet.write_text(
+        textwrap.dedent("""\
+        from swisseph_rs.ephemeris import CalcResult, RiseSetResult
+        from swisseph_rs.eclipse import EclipseWhere
+        x = CalcResult()
+        y = RiseSetResult()
+        z = EclipseWhere()
+        """)
+    )
+    result = subprocess.run(
+        [sys.executable, "-m", "mypy", "--strict", str(snippet)],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0, (
+        "mypy should reject construction of non-constructible pyclasses"
+    )
+    assert "CalcResult" in result.stdout or "call-arg" in result.stdout

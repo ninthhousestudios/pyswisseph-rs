@@ -1,4 +1,4 @@
-from typing import Self, final
+from typing import Never, Self, final
 
 from swisseph_rs.ephemeris import Ephemeris
 from swisseph_rs.flags import CalcFlags, HeliacalFlags, RiseSetFlags, VisLimFlags
@@ -88,12 +88,14 @@ class VisLimitResult:
     magnitude_object: float
     vision: VisLimFlags
     below_horizon: bool
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class HeliacalAngleResult:
     optimal_altitude: float
     arcus_visionis: float
     sun_altitude_diff: float
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class HeliacalPheno:
@@ -125,6 +127,7 @@ class HeliacalPheno:
     l_moon: float
     elongation: float
     illumination: float
+    def __new__(cls, _: Never, /) -> Self: ...
     def as_array(self) -> list[float]: ...
 
 @final
@@ -132,6 +135,7 @@ class HeliacalEvent:
     start_visible: float
     optimum_visibility: float
     end_visible: float
+    def __new__(cls, _: Never, /) -> Self: ...
 
 def object_to_body(name: str) -> Body | None: ...
 def tolower_string_star(name: str) -> str: ...

@@ -1,4 +1,4 @@
-from typing import final
+from typing import Never, Self, final
 
 from swisseph_rs.ephemeris import Ephemeris
 from swisseph_rs.flags import CalcFlags
@@ -21,6 +21,7 @@ class MoonCrossing:
     jd: float
     longitude: float
     latitude: float
+    def __new__(cls, _: Never, /) -> Self: ...
 
 def solcross(eph: Ephemeris, x2cross: float, jd_et: float, flags: CalcFlags) -> float:
     """Sun longitude crossing (TT).

@@ -1,4 +1,4 @@
-from typing import final
+from typing import Never, Self, final
 
 from swisseph_rs.ephemeris import Ephemeris
 from swisseph_rs.flags import CalcFlags
@@ -15,6 +15,7 @@ class Phenomena:
     apparent_magnitude: float
     horizontal_parallax: float
     flags_used: CalcFlags
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class NodesApsides:
@@ -22,6 +23,7 @@ class NodesApsides:
     descending: tuple[float, float, float, float, float, float]
     perihelion: tuple[float, float, float, float, float, float]
     aphelion: tuple[float, float, float, float, float, float]
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class OrbitalElements:
@@ -42,6 +44,7 @@ class OrbitalElements:
     perihelion_passage: float
     perihelion_distance: float
     aphelion_distance: float
+    def __new__(cls, _: Never, /) -> Self: ...
     def as_array(self) -> list[float]: ...
 
 def pheno(eph: Ephemeris, tjd_et: float, body: Body, flags: CalcFlags) -> Phenomena:

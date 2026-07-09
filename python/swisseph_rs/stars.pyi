@@ -1,4 +1,4 @@
-from typing import final
+from typing import Never, Self, final
 
 __all__ = ["Star", "StarCatalog", "builtin_star", "load_catalog"]
 
@@ -15,9 +15,11 @@ class Star:
     radvel: float
     parall: float
     mag: float
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class StarCatalog:
+    def __new__(cls, _: Never, /) -> Self: ...
     @property
     def bayer_records(self) -> list[Star]: ...
     @property

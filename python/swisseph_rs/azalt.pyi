@@ -1,4 +1,4 @@
-from typing import final
+from typing import Never, Self, final
 
 __all__ = [
     "AzAltDir",
@@ -14,16 +14,19 @@ __all__ = [
 class RefracDir:
     TRUE_TO_APP: RefracDir
     APP_TO_TRUE: RefracDir
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class AzAltDir:
     ECL_TO_HOR: AzAltDir
     EQU_TO_HOR: AzAltDir
+    def __new__(cls, _: Never, /) -> Self: ...
 
 @final
 class HorDir:
     HOR_TO_ECL: HorDir
     HOR_TO_EQU: HorDir
+    def __new__(cls, _: Never, /) -> Self: ...
 
 def refrac(inalt: float, atpress: float, attemp: float, dir: RefracDir) -> float:
     """Atmospheric refraction: true to/from apparent altitude.
