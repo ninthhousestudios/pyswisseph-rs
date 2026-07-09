@@ -55,4 +55,3 @@ class SiderealModeRequiresFixedStars(SwissephError):
 
 class CError(SwissephError):
     detail: str
-

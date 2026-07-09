@@ -240,6 +240,7 @@ impl HouseSystem {
             .map_err(|e| crate::errors::to_pyerr(py, e))
     }
 
+    #[allow(clippy::wrong_self_convention)]
     fn to_char(&self) -> String {
         String::from(self.0.to_char() as char)
     }
@@ -546,6 +547,7 @@ impl Body {
             .map_err(|e| crate::errors::to_pyerr(py, e))
     }
 
+    #[allow(clippy::wrong_self_convention)]
     fn to_raw_id(&self) -> i32 {
         self.0.to_raw_id()
     }

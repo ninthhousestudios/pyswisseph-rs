@@ -16,7 +16,7 @@ from swisseph_rs._native.errors import (
     UnsupportedEphemeris,
     SiderealModeRequiresFixedStars,
     CError,
-    _raise_variant,
+    _raise_variant as _raise_variant,
 )
 
 __all__ = [

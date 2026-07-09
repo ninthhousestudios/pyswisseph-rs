@@ -8,7 +8,7 @@ from swisseph_rs import (
     EphemerisConfig,
     EphemerisSource,
 )
-from swisseph_rs.types import FileData, FileDataKind
+from swisseph_rs.types import FileDataKind
 
 
 # ---------------------------------------------------------------------------

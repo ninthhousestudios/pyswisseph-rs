@@ -21,17 +21,19 @@ Buckets: (a) live sutra constraint · (b) deferred sutra constraint ·
 | 11 | "version single-sourced from Cargo.toml" | PRD §Impl | manual | scaffold acceptance criterion | manual (task 2) |
 | 12 | "abi3-py311 … wheel matrix … trusted publishing" | PRD §Impl | manual | CI workflows + release verification | manual (tasks 3, 28) |
 | 13 | AGPL statically linked → new Rust deps must be AGPL-compatible | PRD §Impl | (c) | CLAUDE.md § Invariants | routed → CLAUDE.md |
-| 14 | No import cycles inside the wrapper crate | skill default | (b) | `wrapper-no-cycles` (no_cycles, src/**) | deferred (trigger: scaffold, task 2) |
-| 15 | Fan-in guardrails on wrapper modules | skill default | (b) | `wrapper-fan-in` (max_fan_in) | deferred (trigger: checkpoint review, task 9) |
+| 14 | No import cycles inside the wrapper crate | skill default | (a) | `wrapper-no-cycles` (no_cycles, src/**) | live (inert — sutra lacks Rust import-edge tracking; sutra/237) |
+| 15 | Fan-in guardrails on wrapper modules | skill default | (a) | `wrapper-fan-in` (max_fan_in, threshold=7) | live (inert — same limitation; sutra/237) |
 
 ## Maintenance
 
 - Guard from first commit: blocking rules are live the moment code exists.
 - Per-task review: `sutra_review` runs in vidhi-review; bucket-(c) items are
   review-checklist material.
-- First review checkpoint (task 9): run **vidhi-sutra-tend** — fire trigger
-  #15, verify #14 bound at scaffold, initial convention triage (FCA has data),
-  constrain module interiors. Tend owns maintenance from there; second tend
-  moment at checkpoint 3 (task 22).
+- First review checkpoint (task 9, 2026-07-09): **vidhi-sutra-tend done** —
+  trigger #15 fired (fan-in, threshold=7); #14 confirmed live but inert
+  (sutra/237 — Rust import-edge tracking). Python __init__ cycle waived
+  (structural false positive). FCA convention triage: 27 conventions, all
+  structural tautologies, nothing promoted/deprecated. Zero drift.
+  Next tend moment at checkpoint 3 (task 22).
 - New track PRDs: append rows and constraints additively; never regenerate.
 - Rebinding events check rows off (edit Status column in place).

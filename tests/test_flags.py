@@ -284,7 +284,7 @@ def test_heliacal_flags_av_alias():
 
 
 def test_top_level_imports():
-    from swisseph_rs import (
+    from swisseph_rs import (  # noqa: F401
         CalcFlags,
         EclipseFlags,
         HeliacalFlags,

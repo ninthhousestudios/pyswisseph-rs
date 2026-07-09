@@ -22,12 +22,13 @@ scope = "src/**"
 severity = "blocking"
 provenance = "skill default (vidhi-sutra-seed)"
 
-# TRIGGER: at first review checkpoint (pyswisseph-rs/9) — real fan-in data
-# exists; pick thresholds during vidhi-sutra-tend, then uncomment.
-# [[constraint]]
-# name = "wrapper-fan-in"
-# kind = "max_fan_in"
-# scope = "src/**"
-# threshold = 0  # set from FCA data at trigger time
-# severity = "blocking"
-# provenance = "skill default (vidhi-sutra-seed)"
+# Fired at checkpoint pyswisseph-rs/9. Currently inert: sutra does not track
+# Rust mod/use as import edges (sutra/237). Will activate when that lands.
+# Threshold set ~30% above current max (src/types.rs fan_in=5 from sutra_map).
+[[constraint]]
+name = "wrapper-fan-in"
+kind = "max_fan_in"
+target = "src/**"
+threshold = 7
+severity = "blocking"
+provenance = "checkpoint:pyswisseph-rs/9"

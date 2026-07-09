@@ -8,7 +8,7 @@ use crate::types::{
     PrecessionModel, SiderealMode, SiderealTimeModel,
 };
 
-fn pathbuf_to_pypath<'py>(py: Python<'py>, p: &PathBuf) -> PyResult<Bound<'py, PyAny>> {
+fn pathbuf_to_pypath<'py>(py: Python<'py>, p: &std::path::Path) -> PyResult<Bound<'py, PyAny>> {
     py.import("pathlib")?
         .getattr("Path")?
         .call1((p.to_string_lossy().as_ref(),))
@@ -104,6 +104,7 @@ impl AstroModels {
         jplhora_mode = None,
         sidereal_time = None,
     ))]
+    #[allow(clippy::too_many_arguments)]
     fn py_new(
         delta_t: Option<DeltaTModel>,
         prec_longterm: Option<PrecessionModel>,
