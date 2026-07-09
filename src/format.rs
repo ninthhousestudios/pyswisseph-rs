@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Ninth House Studios
+
 use pyo3::prelude::*;
 
 /// Round centisecond angle to nearest arcsecond with zodiac-boundary guard.

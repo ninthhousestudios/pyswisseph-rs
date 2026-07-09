@@ -1,4 +1,0 @@
-# Deviation #1: JdTt/JdUt1 newtypes are typing-only aliases (plain float at runtime).
-# See CONTEXT.md deviation list.
-swisseph_rs.date.JdTt
-swisseph_rs.date.JdUt1
