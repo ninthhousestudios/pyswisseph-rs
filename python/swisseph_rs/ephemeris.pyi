@@ -1,3 +1,4 @@
+from swisseph_rs.azalt import AzAltDir, HorDir
 from swisseph_rs.config import EphemerisConfig
 from swisseph_rs.flags import CalcFlags
 from swisseph_rs.houses import HouseResult
@@ -127,6 +128,37 @@ class Ephemeris:
         """Convert Local Apparent Time to Local Mean Time.
 
         Alias: ``swe_lat_to_lmt``
+        """
+        ...
+    def azalt(
+        self,
+        tjd_ut: float,
+        dir: AzAltDir,
+        geopos: tuple[float, float, float],
+        atpress: float,
+        attemp: float,
+        lapse_rate: float,
+        xin: tuple[float, float],
+    ) -> tuple[float, float, float]:
+        """Ecliptic/equatorial to horizontal coordinates at ``tjd_ut`` (UT).
+
+        Returns ``(azimuth, true_alt, apparent_alt)`` in degrees.
+
+        Alias: ``swe_azalt``
+        """
+        ...
+    def azalt_rev(
+        self,
+        tjd_ut: float,
+        dir: HorDir,
+        geopos: tuple[float, float, float],
+        xin: tuple[float, float],
+    ) -> tuple[float, float]:
+        """Horizontal to ecliptic/equatorial coordinates at ``tjd_ut`` (UT).
+
+        Returns ``(lon_or_ra, lat_or_dec)`` in degrees.
+
+        Alias: ``swe_azalt_rev``
         """
         ...
     def file_data(self, kind: FileDataKind, jd: float) -> FileData | None: ...

@@ -224,6 +224,59 @@ repr_enum_pyclass!(JplHoraMode wraps swisseph::types::JplHoraMode {
 });
 
 // ---------------------------------------------------------------------------
+// Azalt direction enums
+// ---------------------------------------------------------------------------
+
+macro_rules! repr_enum_pyclass_no_hash {
+    (
+        $wrapper:ident wraps $inner:path {
+            $($py_name:ident => $variant:ident),* $(,)?
+        }
+    ) => {
+        #[pyclass(frozen, eq)]
+        #[derive(Clone, Copy, PartialEq, Eq)]
+        pub struct $wrapper(pub(crate) $inner);
+
+        #[pymethods]
+        impl $wrapper {
+            $(
+                #[classattr]
+                #[allow(non_snake_case)]
+                fn $py_name() -> Self { Self(<$inner>::$variant) }
+            )*
+
+            fn __int__(&self) -> i32 { self.0 as i32 }
+
+            fn __repr__(&self) -> String { self.to_string() }
+        }
+
+        impl std::fmt::Display for $wrapper {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                $(if self.0 == <$inner>::$variant {
+                    return write!(f, concat!(stringify!($wrapper), ".{}"), stringify!($py_name));
+                })*
+                write!(f, concat!(stringify!($wrapper), "({})"), self.0 as i32)
+            }
+        }
+    };
+}
+
+repr_enum_pyclass_no_hash!(RefracDir wraps swisseph::azalt::RefracDir {
+    TRUE_TO_APP => TrueToApp,
+    APP_TO_TRUE => AppToTrue,
+});
+
+repr_enum_pyclass_no_hash!(AzAltDir wraps swisseph::azalt::AzAltDir {
+    ECL_TO_HOR => EclToHor,
+    EQU_TO_HOR => EquToHor,
+});
+
+repr_enum_pyclass_no_hash!(HorDir wraps swisseph::azalt::HorDir {
+    HOR_TO_ECL => HorToEcl,
+    HOR_TO_EQU => HorToEqu,
+});
+
+// ---------------------------------------------------------------------------
 // HouseSystem — TryFrom<u8> (ASCII char code), not i32
 // ---------------------------------------------------------------------------
 
@@ -984,5 +1037,8 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<UtcComponents>()?;
     m.add_class::<FileData>()?;
     m.add_class::<UtcToJd>()?;
+    m.add_class::<RefracDir>()?;
+    m.add_class::<AzAltDir>()?;
+    m.add_class::<HorDir>()?;
     Ok(())
 }

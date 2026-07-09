@@ -1,12 +1,15 @@
 use pyo3::prelude::*;
 
 mod ayanamsa;
+mod azalt;
 mod config;
 mod date;
 mod ephemeris;
 pub(crate) mod errors;
 mod flags;
+mod format;
 mod houses;
+mod math;
 mod sidereal_time;
 mod types;
 
@@ -52,6 +55,9 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<types::SiderealMode>()?;
     m.add_class::<types::EphemerisSource>()?;
     m.add_class::<types::FictitiousBody>()?;
+    m.add_class::<types::RefracDir>()?;
+    m.add_class::<types::AzAltDir>()?;
+    m.add_class::<types::HorDir>()?;
 
     let config_mod = PyModule::new(py, "config")?;
     config::register(&config_mod)?;
@@ -97,6 +103,27 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     py.import("sys")?
         .getattr("modules")?
         .set_item("swisseph_rs._native.sidereal_time", &sidereal_time_mod)?;
+
+    let math_mod = PyModule::new(py, "math")?;
+    math::register(&math_mod)?;
+    m.add_submodule(&math_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.math", &math_mod)?;
+
+    let format_mod = PyModule::new(py, "format")?;
+    format::register(&format_mod)?;
+    m.add_submodule(&format_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.format", &format_mod)?;
+
+    let azalt_mod = PyModule::new(py, "azalt")?;
+    azalt::register(&azalt_mod)?;
+    m.add_submodule(&azalt_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.azalt", &azalt_mod)?;
 
     let ayanamsa_mod = PyModule::new(py, "ayanamsa")?;
     ayanamsa::register(&ayanamsa_mod)?;

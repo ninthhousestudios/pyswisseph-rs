@@ -353,6 +353,55 @@ impl Ephemeris {
             .map_err(|e| to_pyerr(py, e))
     }
 
+    // -------------------------------------------------------------------
+    // Azalt
+    // -------------------------------------------------------------------
+
+    /// Ecliptic/equatorial → horizontal coordinates at ``tjd_ut`` (UT).
+    ///
+    /// Returns ``(azimuth, true_alt, apparent_alt)`` in degrees.
+    ///
+    /// Alias: ``swe_azalt``
+    #[pyo3(text_signature = "(self, tjd_ut, dir, geopos, atpress, attemp, lapse_rate, xin)")]
+    #[allow(clippy::too_many_arguments)]
+    fn azalt(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        dir: &crate::types::AzAltDir,
+        geopos: [f64; 3],
+        atpress: f64,
+        attemp: f64,
+        lapse_rate: f64,
+        xin: [f64; 2],
+    ) -> (f64, f64, f64) {
+        let rust_dir = dir.0;
+        let r = py.allow_threads(|| {
+            self.inner
+                .azalt(tjd_ut, rust_dir, geopos, atpress, attemp, lapse_rate, xin)
+        });
+        (r[0], r[1], r[2])
+    }
+
+    /// Horizontal → ecliptic/equatorial coordinates at ``tjd_ut`` (UT).
+    ///
+    /// Returns ``(lon_or_ra, lat_or_dec)`` in degrees.
+    ///
+    /// Alias: ``swe_azalt_rev``
+    #[pyo3(text_signature = "(self, tjd_ut, dir, geopos, xin)")]
+    fn azalt_rev(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        dir: &crate::types::HorDir,
+        geopos: [f64; 3],
+        xin: [f64; 2],
+    ) -> (f64, f64) {
+        let rust_dir = dir.0;
+        let r = py.allow_threads(|| self.inner.azalt_rev(tjd_ut, rust_dir, geopos, xin));
+        (r[0], r[1])
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "Ephemeris(source={})",
