@@ -14,7 +14,6 @@ class TestNormalization:
         assert math.normalize_degrees(-10.0) == pytest.approx(350.0)
 
     def test_normalize_radians(self):
-        import builtins
 
         val = math.normalize_radians(7.0)
         assert 0.0 <= val < 6.283185307179587

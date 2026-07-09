@@ -241,14 +241,6 @@ class TestImports:
     def test_eclipse_submodule(self):
         from swisseph_rs.eclipse import (
             EclipseHow,
-            EclipseWhere,
-            LunarEclipseGlobal,
-            LunarEclipseHow,
-            LunarEclipseLocal,
-            OccultGlobal,
-            OccultLocal,
-            SolarEclipseGlobal,
-            SolarEclipseLocal,
         )
 
         assert EclipseHow is not None

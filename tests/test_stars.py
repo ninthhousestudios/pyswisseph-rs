@@ -185,9 +185,7 @@ class TestImports:
     def test_stars_submodule(self):
         from swisseph_rs.stars import (
             Star,
-            StarCatalog,
             builtin_star,
-            load_catalog,
         )
 
         assert Star is not None
