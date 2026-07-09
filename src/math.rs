@@ -1,4 +1,5 @@
 use pyo3::prelude::*;
+use pyo3::types::PyTuple;
 
 use crate::flags::SplitDegFlags;
 use crate::types::DegreeParts;
@@ -242,7 +243,7 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(armc_to_mc, m)?)?;
     m.add_function(wrap_pyfunction!(owen_t0_icof, m)?)?;
     m.add_function(wrap_pyfunction!(owen_chebyshev_basis, m)?)?;
-    let owen_t0s: Vec<f64> = swisseph::math::OWEN_T0S.to_vec();
+    let owen_t0s = PyTuple::new(m.py(), swisseph::math::OWEN_T0S)?;
     m.add("OWEN_T0S", owen_t0s)?;
     Ok(())
 }

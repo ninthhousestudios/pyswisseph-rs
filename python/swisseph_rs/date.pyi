@@ -6,7 +6,7 @@ from swisseph_rs.types import UtcComponents, UtcToJd
 JdTt = NewType("JdTt", float)
 JdUt1 = NewType("JdUt1", float)
 
-LEAP_SECONDS: list[int]
+LEAP_SECONDS: tuple[int, ...]
 
 def julday(year: int, month: int, day: int, hour: float, cal: int) -> float:
     """Convert calendar date to Julian Day.

@@ -1,4 +1,5 @@
 use pyo3::prelude::*;
+use pyo3::types::PyTuple;
 use swisseph::date;
 use swisseph::types::CalendarType;
 
@@ -130,7 +131,7 @@ fn jdut1_to_utc(py: Python<'_>, jd_ut: f64, cal: i32, eph: &Ephemeris) -> PyResu
 // LEAP_SECONDS constant
 // ---------------------------------------------------------------------------
 
-// Registered in register() below as a module-level list.
+// Registered in register() below as a module-level tuple.
 
 // ---------------------------------------------------------------------------
 // Module registration
@@ -145,7 +146,7 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(utc_to_jd, m)?)?;
     m.add_function(wrap_pyfunction!(jdet_to_utc, m)?)?;
     m.add_function(wrap_pyfunction!(jdut1_to_utc, m)?)?;
-    let leap_secs: Vec<i32> = date::LEAP_SECONDS.to_vec();
+    let leap_secs = PyTuple::new(m.py(), date::LEAP_SECONDS)?;
     m.add("LEAP_SECONDS", leap_secs)?;
     Ok(())
 }

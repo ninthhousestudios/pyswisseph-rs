@@ -95,9 +95,10 @@ class TestSplitDegrees:
         assert parts.sign == 1
 
     def test_zodiacal(self):
-        parts = math.split_degrees(123.456, SplitDegFlags(1024))
-        assert parts.degrees == 123
-        assert parts.sign == 1
+        # ZODIACAL = 8: degrees reduced to within-sign (0-29), sign = zodiac index
+        parts = math.split_degrees(123.456, SplitDegFlags(8))
+        assert parts.degrees == 3  # 123 % 30 = 3
+        assert parts.sign == 4  # Leo (0=Ari, 1=Tau, 2=Gem, 3=Can, 4=Leo)
 
 
 class TestFindMaximum:
@@ -134,6 +135,9 @@ class TestOwenT0s:
 
     def test_first(self):
         assert math.OWEN_T0S[0] == -3392455.5
+
+    def test_immutable(self):
+        assert isinstance(math.OWEN_T0S, tuple)
 
 
 class TestPolyEval:

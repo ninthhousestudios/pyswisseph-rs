@@ -1,7 +1,7 @@
 from swisseph_rs.flags import SplitDegFlags
 from swisseph_rs.types import DegreeParts
 
-OWEN_T0S: list[float]
+OWEN_T0S: tuple[float, ...]
 
 def normalize_degrees(x: float) -> float: ...
 def normalize_radians(x: float) -> float: ...

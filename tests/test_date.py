@@ -215,8 +215,8 @@ class TestLeapSeconds:
     def test_last(self):
         assert date.LEAP_SECONDS[-1] == 20161231
 
-    def test_is_list(self):
-        assert isinstance(date.LEAP_SECONDS, list)
+    def test_immutable(self):
+        assert isinstance(date.LEAP_SECONDS, tuple)
 
 
 # ---------------------------------------------------------------------------
