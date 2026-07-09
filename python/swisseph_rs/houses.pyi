@@ -39,7 +39,9 @@ def sidereal_houses_trad(
     hsys: HouseSystem,
     sundec: float | None,
     ayanamsa: float,
-) -> HouseResult: ...
+) -> HouseResult:
+    """Tropical houses via houses_armc, then shift by ayanamsa."""
+    ...
 
 def sidereal_houses_ecl_t0(
     tjde: float,
@@ -52,7 +54,9 @@ def sidereal_houses_ecl_t0(
     t0: float,
     ayan_t0: float,
     models: AstroModels,
-) -> HouseResult: ...
+) -> HouseResult:
+    """Sidereal houses projected onto the ecliptic of the ayanamsa epoch."""
+    ...
 
 def sidereal_houses_ssypl(
     tjde: float,
@@ -65,7 +69,9 @@ def sidereal_houses_ssypl(
     t0: float,
     ayan_t0: float,
     models: AstroModels,
-) -> HouseResult: ...
+) -> HouseResult:
+    """Sidereal houses projected onto the solar-system invariable plane."""
+    ...
 
 def house_pos(
     armc: float,
