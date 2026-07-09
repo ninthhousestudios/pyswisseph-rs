@@ -14,7 +14,9 @@ def solcross(eph: Ephemeris, x2cross: float, jd_et: float, flags: CalcFlags) -> 
     """
     ...
 
-def solcross_ut(eph: Ephemeris, x2cross: float, jd_ut: float, flags: CalcFlags) -> float:
+def solcross_ut(
+    eph: Ephemeris, x2cross: float, jd_ut: float, flags: CalcFlags
+) -> float:
     """Sun longitude crossing (UT).
 
     Alias: ``swe_solcross_ut``
@@ -28,7 +30,9 @@ def mooncross(eph: Ephemeris, x2cross: float, jd_et: float, flags: CalcFlags) ->
     """
     ...
 
-def mooncross_ut(eph: Ephemeris, x2cross: float, jd_ut: float, flags: CalcFlags) -> float:
+def mooncross_ut(
+    eph: Ephemeris, x2cross: float, jd_ut: float, flags: CalcFlags
+) -> float:
     """Moon longitude crossing (UT).
 
     Alias: ``swe_mooncross_ut``

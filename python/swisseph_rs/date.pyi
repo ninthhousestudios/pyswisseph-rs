@@ -22,9 +22,7 @@ def revjul(jd: float, cal: int) -> tuple[int, int, int, float]:
     """
     ...
 
-def date_conversion(
-    year: int, month: int, day: int, hour: float, cal: int
-) -> float:
+def date_conversion(year: int, month: int, day: int, hour: float, cal: int) -> float:
     """Validate and convert a calendar date to Julian Day (rejects e.g. Feb 30).
 
     Alias: ``swe_date_conversion``

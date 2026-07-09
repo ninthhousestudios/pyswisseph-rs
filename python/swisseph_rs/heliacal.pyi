@@ -77,177 +77,376 @@ def app_alt_from_topo_alt(
     topo_alt: float, temp_e: float, pres_e: float, helflag: HeliacalFlags
 ) -> float: ...
 def hour_angle(topo_alt: float, topo_decl: float, lat: float) -> float: ...
-def distance_angle(lat_a: float, long_a: float, lat_b: float, long_b: float) -> float: ...
+def distance_angle(
+    lat_a: float, long_a: float, lat_b: float, long_b: float
+) -> float: ...
 def temp_e_from_temp_s(temp_s: float, height_eye: float, lapse: float) -> float: ...
 def pres_e_from_pres_s(temp_s: float, press: float, height_eye: float) -> float: ...
 def kw(height_eye: float, temp_s: float, rh: float) -> float: ...
 def koz(alt_s: float, sunra: float, lat: float) -> float: ...
 def kr(alt_s: float, height_eye: float) -> float: ...
 def ka(
-    alt_s: float, sunra: float, lat: float, height_eye: float,
-    temp_s: float, rh: float, vr: float,
+    alt_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    temp_s: float,
+    rh: float,
+    vr: float,
 ) -> float: ...
 def kt(
-    alt_s: float, sunra: float, lat: float, height_eye: float,
-    temp_s: float, rh: float, vr: float, ext_type: int,
+    alt_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    temp_s: float,
+    rh: float,
+    vr: float,
+    ext_type: int,
 ) -> float: ...
 def airmass(app_alt_o: float, press: float) -> float: ...
 def xext(scale_h: float, zend: float, press: float) -> float: ...
 def xlay(scale_h: float, zend: float, press: float) -> float: ...
 def deltam(
-    alt_o: float, alt_s: float, sunra: float, lat: float,
-    height_eye: float, datm: list[float], helflag: HeliacalFlags,
+    alt_o: float,
+    alt_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    datm: list[float],
+    helflag: HeliacalFlags,
 ) -> float: ...
 def cva(b: float, sn: float, helflag: HeliacalFlags) -> float: ...
 def pupil_dia(age: float, b: float) -> float: ...
 def optic_factor(
-    bback: float, k_x: float, dobs: list[float], is_moon: bool,
-    type_factor: int, helflag: HeliacalFlags,
+    bback: float,
+    k_x: float,
+    dobs: list[float],
+    is_moon: bool,
+    type_factor: int,
+    helflag: HeliacalFlags,
 ) -> float: ...
 def moons_brightness(dist: float, phasemoon: float) -> float: ...
 def moon_phase(alt_m: float, azi_m: float, alt_s: float, azi_s: float) -> float: ...
 def bn(
-    alt_o: float, jdn_days_ut: float, alt_s: float, sunra: float,
-    lat: float, height_eye: float, datm: list[float], helflag: HeliacalFlags,
+    alt_o: float,
+    jdn_days_ut: float,
+    alt_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    datm: list[float],
+    helflag: HeliacalFlags,
 ) -> float: ...
 def bm(
-    alt_o: float, azi_o: float, alt_m: float, azi_m: float,
-    alt_s: float, azi_s: float, sunra: float, lat: float,
-    height_eye: float, datm: list[float], helflag: HeliacalFlags,
+    alt_o: float,
+    azi_o: float,
+    alt_m: float,
+    azi_m: float,
+    alt_s: float,
+    azi_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    datm: list[float],
+    helflag: HeliacalFlags,
 ) -> float: ...
 def btwi(
-    alt_o: float, azi_o: float, alt_s: float, azi_s: float,
-    sunra: float, lat: float, height_eye: float,
-    datm: list[float], helflag: HeliacalFlags,
+    alt_o: float,
+    azi_o: float,
+    alt_s: float,
+    azi_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    datm: list[float],
+    helflag: HeliacalFlags,
 ) -> float: ...
 def bday(
-    alt_o: float, azi_o: float, alt_s: float, azi_s: float,
-    sunra: float, lat: float, height_eye: float,
-    datm: list[float], helflag: HeliacalFlags,
+    alt_o: float,
+    azi_o: float,
+    alt_s: float,
+    azi_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    datm: list[float],
+    helflag: HeliacalFlags,
 ) -> float: ...
 def bcity(value: float) -> float: ...
 def bsky(
-    alt_o: float, azi_o: float, alt_m: float, azi_m: float,
-    jdn_days_ut: float, alt_s: float, azi_s: float, sunra: float,
-    lat: float, height_eye: float, datm: list[float], helflag: HeliacalFlags,
+    alt_o: float,
+    azi_o: float,
+    alt_m: float,
+    azi_m: float,
+    jdn_days_ut: float,
+    alt_s: float,
+    azi_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    datm: list[float],
+    helflag: HeliacalFlags,
 ) -> float: ...
 def sun_ra(jdn_days_ut: float) -> float: ...
 def vis_lim_magn(
-    dobs: list[float], alt_o: float, azi_o: float, alt_m: float,
-    azi_m: float, jdn_days_ut: float, alt_s: float, azi_s: float,
-    sunra: float, lat: float, height_eye: float,
-    datm: list[float], helflag: HeliacalFlags,
+    dobs: list[float],
+    alt_o: float,
+    azi_o: float,
+    alt_m: float,
+    azi_m: float,
+    jdn_days_ut: float,
+    alt_s: float,
+    azi_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    datm: list[float],
+    helflag: HeliacalFlags,
 ) -> tuple[float, VisLimFlags]: ...
 def topo_arc_visionis(
-    magn: float, dobs: list[float], alt_o: float, azi_o: float,
-    alt_m: float, azi_m: float, jdn_days_ut: float, azi_s: float,
-    sunra: float, lat: float, height_eye: float,
-    datm: list[float], helflag: HeliacalFlags,
+    magn: float,
+    dobs: list[float],
+    alt_o: float,
+    azi_o: float,
+    alt_m: float,
+    azi_m: float,
+    jdn_days_ut: float,
+    azi_s: float,
+    sunra: float,
+    lat: float,
+    height_eye: float,
+    datm: list[float],
+    helflag: HeliacalFlags,
 ) -> float: ...
 def heliacal_angle_core(
-    magn: float, dobs: list[float], azi_o: float, alt_m: float,
-    azi_m: float, jdn_days_ut: float, azi_s: float,
-    dgeo: list[float], datm: list[float], helflag: HeliacalFlags,
+    magn: float,
+    dobs: list[float],
+    azi_o: float,
+    alt_m: float,
+    azi_m: float,
+    jdn_days_ut: float,
+    azi_s: float,
+    dgeo: list[float],
+    datm: list[float],
+    helflag: HeliacalFlags,
 ) -> HeliacalAngleResult: ...
 def object_loc(
-    eph: Ephemeris, jd_ut: float, dgeo: list[float], datm: list[float],
-    object_name: str, angle: int, epheflag: CalcFlags, helflag: HeliacalFlags,
+    eph: Ephemeris,
+    jd_ut: float,
+    dgeo: list[float],
+    datm: list[float],
+    object_name: str,
+    angle: int,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
 ) -> float: ...
 def azalt_cart(
-    eph: Ephemeris, jd_ut: float, dgeo: list[float], datm: list[float],
-    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags,
+    eph: Ephemeris,
+    jd_ut: float,
+    dgeo: list[float],
+    datm: list[float],
+    object_name: str,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
 ) -> tuple[float, float, float, float, float, float]: ...
 def magnitude(
-    eph: Ephemeris, jd_ut: float, dgeo: list[float],
-    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags,
+    eph: Ephemeris,
+    jd_ut: float,
+    dgeo: list[float],
+    object_name: str,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
 ) -> float: ...
 def calc_rise_and_set(
-    eph: Ephemeris, tjd_start: float, ipl: Body, dgeo: list[float], datm: list[float],
-    eventflag: RiseSetFlags, epheflag: CalcFlags, helflag: HeliacalFlags,
+    eph: Ephemeris,
+    tjd_start: float,
+    ipl: Body,
+    dgeo: list[float],
+    datm: list[float],
+    eventflag: RiseSetFlags,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
 ) -> float: ...
 def my_rise_trans(
-    eph: Ephemeris, tjd: float, ipl: Body, starname: str | None,
-    eventtype: RiseSetFlags, epheflag: CalcFlags, helflag: HeliacalFlags,
-    dgeo: list[float], datm: list[float],
+    eph: Ephemeris,
+    tjd: float,
+    ipl: Body,
+    starname: str | None,
+    eventtype: RiseSetFlags,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
+    dgeo: list[float],
+    datm: list[float],
 ) -> float: ...
 def rise_set(
-    eph: Ephemeris, jdn_days_ut: float, dgeo: list[float], datm: list[float],
-    object_name: str, rs_event: RiseSetFlags, epheflag: CalcFlags,
-    helflag: HeliacalFlags, rim: int,
+    eph: Ephemeris,
+    jdn_days_ut: float,
+    dgeo: list[float],
+    datm: list[float],
+    object_name: str,
+    rs_event: RiseSetFlags,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
+    rim: int,
 ) -> float: ...
 def vis_limit_mag(
-    eph: Ephemeris, tjd_ut: float, dgeo: list[float], datm: list[float],
-    dobs: list[float], object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags,
+    eph: Ephemeris,
+    tjd_ut: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    object_name: str,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
 ) -> VisLimitResult:
     """Limiting visual magnitude of an object at ``tjd_ut`` (UT1).
 
     Alias: ``swe_vis_limit_mag``
     """
     ...
+
 def topo_arcus_visionis(
-    tjd_ut: float, dgeo: list[float], datm: list[float], dobs: list[float],
-    helflag: HeliacalFlags, mag: float, azi_obj: float, alt_obj: float,
-    azi_sun: float, azi_moon: float, alt_moon: float,
+    tjd_ut: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    helflag: HeliacalFlags,
+    mag: float,
+    azi_obj: float,
+    alt_obj: float,
+    azi_sun: float,
+    azi_moon: float,
+    alt_moon: float,
 ) -> float:
     """Topocentric arcus visionis at ``tjd_ut`` (UT1), degrees.
 
     Alias: ``swe_topo_arcus_visionis``
     """
     ...
+
 def heliacal_angle(
-    tjd_ut: float, dgeo: list[float], datm: list[float], dobs: list[float],
-    helflag: HeliacalFlags, mag: float, azi_obj: float,
-    azi_sun: float, azi_moon: float, alt_moon: float,
+    tjd_ut: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    helflag: HeliacalFlags,
+    mag: float,
+    azi_obj: float,
+    azi_sun: float,
+    azi_moon: float,
+    alt_moon: float,
 ) -> HeliacalAngleResult:
     """Heliacal angle (optimal altitude / arcus visionis) at ``tjd_ut`` (UT1).
 
     Alias: ``swe_heliacal_angle``
     """
     ...
+
 def heliacal_pheno_ut(
-    eph: Ephemeris, tjd_ut: float, dgeo: list[float], datm: list[float], dobs: list[float],
-    object_name: str, event: HeliacalEventType, epheflag: CalcFlags, helflag: HeliacalFlags,
+    eph: Ephemeris,
+    tjd_ut: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    object_name: str,
+    event: HeliacalEventType,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
 ) -> HeliacalPheno:
     """Heliacal phenomena report at ``tjd_ut`` (UT1).
 
     Alias: ``swe_heliacal_pheno_ut``
     """
     ...
+
 def find_conjunct_sun(
-    eph: Ephemeris, tjd_start: float, ipl: Body, epheflag: CalcFlags, type_event: int,
+    eph: Ephemeris,
+    tjd_start: float,
+    ipl: Body,
+    epheflag: CalcFlags,
+    type_event: int,
 ) -> float: ...
 def get_asc_obl_with_sun(
-    eph: Ephemeris, tjd_start: float, ipl: Body, starname: str | None,
-    epheflag: CalcFlags, evtyp: int, dperiod: float, dgeo: list[float],
+    eph: Ephemeris,
+    tjd_start: float,
+    ipl: Body,
+    starname: str | None,
+    epheflag: CalcFlags,
+    evtyp: int,
+    dperiod: float,
+    dgeo: list[float],
 ) -> float: ...
 def get_heliacal_day(
-    eph: Ephemeris, tjd: float, dgeo: list[float], datm: list[float], dobs: list[float],
-    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags, type_event: int,
+    eph: Ephemeris,
+    tjd: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    object_name: str,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
+    type_event: int,
 ) -> float: ...
 def get_acronychal_day(
-    eph: Ephemeris, tjd: float, dgeo: list[float], datm: list[float], dobs: list[float],
-    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags, type_event: int,
+    eph: Ephemeris,
+    tjd: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    object_name: str,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
+    type_event: int,
 ) -> float: ...
 def time_optimum_visibility(
-    eph: Ephemeris, tjd: float, dgeo: list[float], datm: list[float], dobs: list[float],
-    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags,
+    eph: Ephemeris,
+    tjd: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    object_name: str,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
 ) -> tuple[float, bool]: ...
 def time_limit_invisible(
-    eph: Ephemeris, tjd: float, dgeo: list[float], datm: list[float], dobs: list[float],
-    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags, direct: float,
+    eph: Ephemeris,
+    tjd: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    object_name: str,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
+    direct: float,
 ) -> tuple[bool, float]:
     """Returns ``(uncertain, tret)`` — the boundary time beyond which the object
     becomes invisible, and whether the result is uncertain due to a
     scotopic/photopic vision-mode transition.
     """
     ...
+
 def get_heliacal_details(
-    eph: Ephemeris, tday: float, dgeo: list[float], datm: list[float], dobs: list[float],
-    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags, type_event: int,
+    eph: Ephemeris,
+    tday: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    object_name: str,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
+    type_event: int,
 ) -> tuple[float, float, float]: ...
 def heliacal_ut(
-    eph: Ephemeris, tjd_start_ut: float, dgeo: list[float], datm: list[float], dobs: list[float],
-    object_name: str, event: HeliacalEventType, epheflag: CalcFlags, helflag: HeliacalFlags,
+    eph: Ephemeris,
+    tjd_start_ut: float,
+    dgeo: list[float],
+    datm: list[float],
+    dobs: list[float],
+    object_name: str,
+    event: HeliacalEventType,
+    epheflag: CalcFlags,
+    helflag: HeliacalFlags,
 ) -> HeliacalEvent:
     """Finds the next heliacal event after ``tjd_start_ut`` (UT1).
 

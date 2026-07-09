@@ -12,7 +12,13 @@ from swisseph_rs.eclipse import (
     SolarEclipseLocal,
 )
 from swisseph_rs.crossings import MoonCrossing
-from swisseph_rs.flags import CalcFlags, EclipseFlags, HeliacalFlags, NodApsMethod, RiseSetFlags
+from swisseph_rs.flags import (
+    CalcFlags,
+    EclipseFlags,
+    HeliacalFlags,
+    NodApsMethod,
+    RiseSetFlags,
+)
 from swisseph_rs.heliacal import (
     HeliacalAngleResult,
     HeliacalEvent,
@@ -166,9 +172,7 @@ class Ephemeris:
         Alias: ``swe_gauquelin_sector``
         """
         ...
-    def sol_eclipse_where(
-        self, tjd_ut: float, ifl: CalcFlags
-    ) -> EclipseWhere:
+    def sol_eclipse_where(self, tjd_ut: float, ifl: CalcFlags) -> EclipseWhere:
         """Geographic position of central line of a solar eclipse.
 
         Alias: ``swe_sol_eclipse_where``
@@ -451,9 +455,7 @@ class Ephemeris:
         Alias: ``swe_azalt_rev``
         """
         ...
-    def pheno(
-        self, tjd_et: float, body: Body, flags: CalcFlags
-    ) -> Phenomena:
+    def pheno(self, tjd_et: float, body: Body, flags: CalcFlags) -> Phenomena:
         """Planetary phenomena at ``tjd_et`` (TT).
 
         Alias: ``swe_pheno``
@@ -464,9 +466,7 @@ class Ephemeris:
     ) -> Phenomena:
         """Same as :meth:`pheno` but with an explicit config override."""
         ...
-    def pheno_ut(
-        self, tjd_ut: float, body: Body, flags: CalcFlags
-    ) -> Phenomena:
+    def pheno_ut(self, tjd_ut: float, body: Body, flags: CalcFlags) -> Phenomena:
         """UT-based :meth:`pheno`.
 
         Alias: ``swe_pheno_ut``
