@@ -15,9 +15,6 @@ not invented here. The golden suite uses:
 
 from __future__ import annotations
 
-import math
-import sys
-
 import pytest
 
 pytestmark = pytest.mark.parity
@@ -27,7 +24,7 @@ try:
 except ImportError:
     pytest.skip("C pyswisseph not installed", allow_module_level=True)
 
-import swisseph_rs as sr
+import swisseph_rs as sr  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Epsilon vocabulary (from swisseph-rs/docs/golden-testing.md)

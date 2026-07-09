@@ -1,0 +1,3 @@
+# typing.NewType aliases — exist in stubs for type safety, not at runtime
+swisseph_rs.date.JdTt
+swisseph_rs.date.JdUt1
