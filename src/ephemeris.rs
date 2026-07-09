@@ -50,7 +50,7 @@ impl CalcResult {
 
 #[pyclass(frozen, module = "swisseph_rs.ephemeris")]
 pub struct Ephemeris {
-    inner: swisseph::Ephemeris,
+    pub(crate) inner: swisseph::Ephemeris,
 }
 
 #[pymethods]
@@ -319,6 +319,37 @@ impl Ephemeris {
     #[pyo3(text_signature = "(self, jd_tt)")]
     fn get_ayanamsa(&self, py: Python<'_>, jd_tt: f64) -> PyResult<f64> {
         py.allow_threads(|| self.inner.get_ayanamsa(jd_tt))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    // -------------------------------------------------------------------
+    // Time methods
+    // -------------------------------------------------------------------
+
+    /// Equation of time at ``tjd_ut`` (UT1), returned in days.
+    ///
+    /// Alias: ``swe_time_equ``
+    #[pyo3(text_signature = "(self, tjd_ut)")]
+    fn time_equ(&self, py: Python<'_>, tjd_ut: f64) -> PyResult<f64> {
+        py.allow_threads(|| self.inner.time_equ(tjd_ut))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Convert Local Mean Time to Local Apparent Time.
+    ///
+    /// Alias: ``swe_lmt_to_lat``
+    #[pyo3(text_signature = "(self, tjd_lmt, geolon)")]
+    fn lmt_to_lat(&self, py: Python<'_>, tjd_lmt: f64, geolon: f64) -> PyResult<f64> {
+        py.allow_threads(|| self.inner.lmt_to_lat(tjd_lmt, geolon))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Convert Local Apparent Time to Local Mean Time.
+    ///
+    /// Alias: ``swe_lat_to_lmt``
+    #[pyo3(text_signature = "(self, tjd_lat, geolon)")]
+    fn lat_to_lmt(&self, py: Python<'_>, tjd_lat: f64, geolon: f64) -> PyResult<f64> {
+        py.allow_threads(|| self.inner.lat_to_lmt(tjd_lat, geolon))
             .map_err(|e| to_pyerr(py, e))
     }
 

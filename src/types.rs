@@ -874,6 +874,19 @@ impl From<swisseph::types::UtcComponents> for UtcComponents {
     }
 }
 
+impl From<&UtcComponents> for swisseph::types::UtcComponents {
+    fn from(u: &UtcComponents) -> Self {
+        Self {
+            year: u.year,
+            month: u.month,
+            day: u.day,
+            hour: u.hour,
+            minute: u.minute,
+            second: u.second,
+        }
+    }
+}
+
 #[pyclass(frozen, get_all)]
 #[derive(Clone)]
 pub struct FileData {

@@ -22,7 +22,17 @@ from swisseph_rs._native import (
     AscMc,
     HouseResult,
 )
-from swisseph_rs import ayanamsa, config, date, ephemeris, errors, flags, houses, types
+from swisseph_rs import (
+    ayanamsa,
+    config,
+    date,
+    ephemeris,
+    errors,
+    flags,
+    houses,
+    sidereal_time,
+    types,
+)
 
 __all__ = [
     "SwissephError",
@@ -54,5 +64,6 @@ __all__ = [
     "errors",
     "flags",
     "houses",
+    "sidereal_time",
     "types",
 ]

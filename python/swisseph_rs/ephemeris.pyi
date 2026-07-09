@@ -111,5 +111,23 @@ class Ephemeris:
         Alias: ``swe_get_ayanamsa``
         """
         ...
+    def time_equ(self, tjd_ut: float) -> float:
+        """Equation of time at ``tjd_ut`` (UT1), returned in days.
+
+        Alias: ``swe_time_equ``
+        """
+        ...
+    def lmt_to_lat(self, tjd_lmt: float, geolon: float) -> float:
+        """Convert Local Mean Time to Local Apparent Time.
+
+        Alias: ``swe_lmt_to_lat``
+        """
+        ...
+    def lat_to_lmt(self, tjd_lat: float, geolon: float) -> float:
+        """Convert Local Apparent Time to Local Mean Time.
+
+        Alias: ``swe_lat_to_lmt``
+        """
+        ...
     def file_data(self, kind: FileDataKind, jd: float) -> FileData | None: ...
     def file_data_for_body(self, body: Body, jd: float) -> FileData | None: ...

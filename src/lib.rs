@@ -7,6 +7,7 @@ mod ephemeris;
 pub(crate) mod errors;
 mod flags;
 mod houses;
+mod sidereal_time;
 mod types;
 
 #[pymodule]
@@ -89,6 +90,13 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     m.add_class::<houses::AscMc>()?;
     m.add_class::<houses::HouseResult>()?;
+
+    let sidereal_time_mod = PyModule::new(py, "sidereal_time")?;
+    sidereal_time::register(&sidereal_time_mod)?;
+    m.add_submodule(&sidereal_time_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.sidereal_time", &sidereal_time_mod)?;
 
     let ayanamsa_mod = PyModule::new(py, "ayanamsa")?;
     ayanamsa::register(&ayanamsa_mod)?;
