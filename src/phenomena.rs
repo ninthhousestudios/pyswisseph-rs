@@ -1,6 +1,9 @@
 use pyo3::prelude::*;
 
+use crate::ephemeris::Ephemeris;
+use crate::errors::to_pyerr;
 use crate::flags::CalcFlags;
+use crate::types::Body;
 
 // ---------------------------------------------------------------------------
 // Phenomena
@@ -114,6 +117,29 @@ impl OrbitalElements {
             self.semi_major_axis, self.eccentricity, self.inclination, self.sidereal_period,
         )
     }
+
+    /// Returns the 17 fields as an array, in field-declaration order.
+    fn as_array(&self) -> [f64; 17] {
+        [
+            self.semi_major_axis,
+            self.eccentricity,
+            self.inclination,
+            self.ascending_node,
+            self.arg_perihelion,
+            self.perihelion_lon,
+            self.mean_anomaly,
+            self.true_anomaly,
+            self.eccentric_anomaly,
+            self.mean_longitude,
+            self.sidereal_period,
+            self.mean_daily_motion,
+            self.tropical_period,
+            self.synodic_period,
+            self.perihelion_passage,
+            self.perihelion_distance,
+            self.aphelion_distance,
+        ]
+    }
 }
 
 impl From<swisseph::OrbitalElements> for OrbitalElements {
@@ -141,6 +167,49 @@ impl From<swisseph::OrbitalElements> for OrbitalElements {
 }
 
 // ---------------------------------------------------------------------------
+// Free functions
+// ---------------------------------------------------------------------------
+
+/// Planetary phenomena at ``tjd_et`` (TT): phase angle, phase, elongation,
+/// apparent diameter/magnitude, horizontal parallax.
+///
+/// Alias: ``swe_pheno``
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd_et, body, flags)")]
+fn pheno(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd_et: f64,
+    body: &Body,
+    flags: &CalcFlags,
+) -> PyResult<Phenomena> {
+    let rust_body = body.0;
+    let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+    py.allow_threads(|| swisseph::phenomena::pheno(&eph.inner, tjd_et, rust_body, rust_flags))
+        .map(Phenomena::from)
+        .map_err(|e| to_pyerr(py, e))
+}
+
+/// UT-based :func:`pheno`.
+///
+/// Alias: ``swe_pheno_ut``
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd_ut, body, flags)")]
+fn pheno_ut(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd_ut: f64,
+    body: &Body,
+    flags: &CalcFlags,
+) -> PyResult<Phenomena> {
+    let rust_body = body.0;
+    let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+    py.allow_threads(|| swisseph::phenomena::pheno_ut(&eph.inner, tjd_ut, rust_body, rust_flags))
+        .map(Phenomena::from)
+        .map_err(|e| to_pyerr(py, e))
+}
+
+// ---------------------------------------------------------------------------
 // Module registration
 // ---------------------------------------------------------------------------
 
@@ -148,5 +217,7 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Phenomena>()?;
     m.add_class::<NodesApsides>()?;
     m.add_class::<OrbitalElements>()?;
+    m.add_function(wrap_pyfunction!(pheno, m)?)?;
+    m.add_function(wrap_pyfunction!(pheno_ut, m)?)?;
     Ok(())
 }

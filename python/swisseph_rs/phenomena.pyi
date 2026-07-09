@@ -1,4 +1,6 @@
+from swisseph_rs.ephemeris import Ephemeris
 from swisseph_rs.flags import CalcFlags
+from swisseph_rs.types import Body
 
 class Phenomena:
     phase_angle: float
@@ -33,3 +35,19 @@ class OrbitalElements:
     perihelion_passage: float
     perihelion_distance: float
     aphelion_distance: float
+    def as_array(self) -> list[float]: ...
+
+def pheno(eph: Ephemeris, tjd_et: float, body: Body, flags: CalcFlags) -> Phenomena:
+    """Planetary phenomena at ``tjd_et`` (TT): phase angle, phase, elongation,
+    apparent diameter/magnitude, horizontal parallax.
+
+    Alias: ``swe_pheno``
+    """
+    ...
+
+def pheno_ut(eph: Ephemeris, tjd_ut: float, body: Body, flags: CalcFlags) -> Phenomena:
+    """UT-based :func:`pheno`.
+
+    Alias: ``swe_pheno_ut``
+    """
+    ...

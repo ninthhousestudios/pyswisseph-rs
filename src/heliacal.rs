@@ -1,6 +1,9 @@
 use pyo3::prelude::*;
 
-use crate::flags::{HeliacalFlags, VisLimFlags};
+use crate::ephemeris::Ephemeris;
+use crate::errors::to_pyerr;
+use crate::flags::{CalcFlags, HeliacalFlags, RiseSetFlags, VisLimFlags};
+use crate::types::Body;
 
 // ---------------------------------------------------------------------------
 // HeliacalEventType
@@ -137,6 +140,40 @@ impl HeliacalPheno {
             "HeliacalPheno(tc_alt={:.4}, elongation={:.4}, mag={:.2})",
             self.tc_altitude, self.elongation, self.magn_o,
         )
+    }
+
+    /// Returns the 28 fields as an array, in field-declaration order.
+    fn as_array(&self) -> [f64; 28] {
+        [
+            self.tc_altitude,
+            self.tc_apparent_altitude,
+            self.gc_altitude,
+            self.azimuth_object,
+            self.tc_sun_altitude,
+            self.sun_azimuth,
+            self.tav_act,
+            self.arcv_act,
+            self.daz_act,
+            self.arcl_act,
+            self.kact,
+            self.min_tav,
+            self.t_first_vr,
+            self.t_best_vr,
+            self.t_last_vr,
+            self.t_best_yallop,
+            self.w_moon,
+            self.q_yallop,
+            self.q_crit,
+            self.par_o,
+            self.magn_o,
+            self.rise_o,
+            self.rise_s,
+            self.lag,
+            self.t_vis_vr,
+            self.l_moon,
+            self.elongation,
+            self.illumination,
+        ]
     }
 }
 
@@ -599,6 +636,644 @@ fn heliacal_angle_core(
 }
 
 // ---------------------------------------------------------------------------
+// Free functions — Ephemeris-dependent (object geometry / rise-set / search)
+// ---------------------------------------------------------------------------
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, jd_ut, dgeo, datm, object_name, angle, epheflag, helflag)")]
+#[allow(clippy::too_many_arguments)]
+fn object_loc(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    jd_ut: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    object_name: &str,
+    angle: i32,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+) -> PyResult<f64> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::object_loc(
+            &eph.inner,
+            jd_ut,
+            &dgeo,
+            &datm,
+            &name,
+            angle,
+            rust_epheflag,
+            rust_helflag,
+        )
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, jd_ut, dgeo, datm, object_name, epheflag, helflag)")]
+#[allow(clippy::too_many_arguments)]
+fn azalt_cart(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    jd_ut: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    object_name: &str,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+) -> PyResult<(f64, f64, f64, f64, f64, f64)> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::azalt_cart(
+            &eph.inner,
+            jd_ut,
+            &dgeo,
+            &datm,
+            &name,
+            rust_epheflag,
+            rust_helflag,
+        )
+    })
+    .map(|r| (r[0], r[1], r[2], r[3], r[4], r[5]))
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, jd_ut, dgeo, object_name, epheflag, helflag)")]
+#[allow(clippy::too_many_arguments)]
+fn magnitude(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    jd_ut: f64,
+    dgeo: [f64; 3],
+    object_name: &str,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+) -> PyResult<f64> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::magnitude(&eph.inner, jd_ut, &dgeo, &name, rust_epheflag, rust_helflag)
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd_start, ipl, dgeo, datm, eventflag, epheflag, helflag)")]
+#[allow(clippy::too_many_arguments)]
+fn calc_rise_and_set(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd_start: f64,
+    ipl: &Body,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    eventflag: &RiseSetFlags,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+) -> PyResult<f64> {
+    let rust_ipl = ipl.0;
+    let rust_eventflag = swisseph::RiseSetFlags::from_bits_retain(eventflag.0);
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    py.allow_threads(|| {
+        swisseph::heliacal::calc_rise_and_set(
+            &eph.inner,
+            tjd_start,
+            rust_ipl,
+            &dgeo,
+            &datm,
+            rust_eventflag,
+            rust_epheflag,
+            rust_helflag,
+        )
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd, ipl, starname, eventtype, epheflag, helflag, dgeo, datm)")]
+#[allow(clippy::too_many_arguments)]
+fn my_rise_trans(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd: f64,
+    ipl: &Body,
+    starname: Option<&str>,
+    eventtype: &RiseSetFlags,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+) -> PyResult<f64> {
+    let rust_ipl = ipl.0;
+    let rust_eventtype = swisseph::RiseSetFlags::from_bits_retain(eventtype.0);
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    py.allow_threads(|| {
+        swisseph::heliacal::my_rise_trans(
+            &eph.inner,
+            tjd,
+            rust_ipl,
+            starname,
+            rust_eventtype,
+            rust_epheflag,
+            rust_helflag,
+            &dgeo,
+            &datm,
+        )
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(
+    text_signature = "(eph, jdn_days_ut, dgeo, datm, object_name, rs_event, epheflag, helflag, rim)"
+)]
+#[allow(clippy::too_many_arguments)]
+fn rise_set(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    jdn_days_ut: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    object_name: &str,
+    rs_event: &RiseSetFlags,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+    rim: i32,
+) -> PyResult<f64> {
+    let rust_rs_event = swisseph::RiseSetFlags::from_bits_retain(rs_event.0);
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::rise_set(
+            &eph.inner,
+            jdn_days_ut,
+            &dgeo,
+            &datm,
+            &name,
+            rust_rs_event,
+            rust_epheflag,
+            rust_helflag,
+            rim,
+        )
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+/// Limiting visual magnitude of an object at ``tjd_ut`` (UT1).
+///
+/// Alias: ``swe_vis_limit_mag``
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd_ut, dgeo, datm, dobs, object_name, epheflag, helflag)")]
+#[allow(clippy::too_many_arguments)]
+fn vis_limit_mag(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd_ut: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    object_name: &str,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+) -> PyResult<VisLimitResult> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let mut datm = datm;
+    let mut dobs = dobs;
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::vis_limit_mag(
+            &eph.inner,
+            tjd_ut,
+            &dgeo,
+            &mut datm,
+            &mut dobs,
+            &name,
+            rust_epheflag,
+            rust_helflag,
+        )
+    })
+    .map(VisLimitResult::from)
+    .map_err(|e| to_pyerr(py, e))
+}
+
+/// Topocentric arcus visionis at ``tjd_ut`` (UT1), degrees.
+///
+/// Alias: ``swe_topo_arcus_visionis``
+#[pyfunction]
+#[pyo3(
+    text_signature = "(tjd_ut, dgeo, datm, dobs, helflag, mag, azi_obj, alt_obj, azi_sun, azi_moon, alt_moon)"
+)]
+#[allow(clippy::too_many_arguments)]
+fn topo_arcus_visionis(
+    py: Python<'_>,
+    tjd_ut: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    helflag: &HeliacalFlags,
+    mag: f64,
+    azi_obj: f64,
+    alt_obj: f64,
+    azi_sun: f64,
+    azi_moon: f64,
+    alt_moon: f64,
+) -> PyResult<f64> {
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let mut datm = datm;
+    let mut dobs = dobs;
+    swisseph::heliacal::topo_arcus_visionis(
+        tjd_ut,
+        &dgeo,
+        &mut datm,
+        &mut dobs,
+        rust_helflag,
+        mag,
+        azi_obj,
+        alt_obj,
+        azi_sun,
+        azi_moon,
+        alt_moon,
+    )
+    .map_err(|e| to_pyerr(py, e))
+}
+
+/// Heliacal angle (optimal altitude / arcus visionis) at ``tjd_ut`` (UT1).
+///
+/// Alias: ``swe_heliacal_angle``
+#[pyfunction]
+#[pyo3(
+    text_signature = "(tjd_ut, dgeo, datm, dobs, helflag, mag, azi_obj, azi_sun, azi_moon, alt_moon)"
+)]
+#[allow(clippy::too_many_arguments)]
+fn heliacal_angle(
+    py: Python<'_>,
+    tjd_ut: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    helflag: &HeliacalFlags,
+    mag: f64,
+    azi_obj: f64,
+    azi_sun: f64,
+    azi_moon: f64,
+    alt_moon: f64,
+) -> PyResult<HeliacalAngleResult> {
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let mut datm = datm;
+    let mut dobs = dobs;
+    swisseph::heliacal::heliacal_angle(
+        tjd_ut,
+        &dgeo,
+        &mut datm,
+        &mut dobs,
+        rust_helflag,
+        mag,
+        azi_obj,
+        azi_sun,
+        azi_moon,
+        alt_moon,
+    )
+    .map(HeliacalAngleResult::from)
+    .map_err(|e| to_pyerr(py, e))
+}
+
+/// Heliacal phenomena report at ``tjd_ut`` (UT1).
+///
+/// Alias: ``swe_heliacal_pheno_ut``
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd_ut, dgeo, datm, dobs, object_name, event, epheflag, helflag)")]
+#[allow(clippy::too_many_arguments)]
+fn heliacal_pheno_ut(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd_ut: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    object_name: &str,
+    event: &HeliacalEventType,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+) -> PyResult<HeliacalPheno> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let rust_event = event.0;
+    let mut datm = datm;
+    let mut dobs = dobs;
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::heliacal_pheno_ut(
+            &eph.inner,
+            tjd_ut,
+            &dgeo,
+            &mut datm,
+            &mut dobs,
+            &name,
+            rust_event,
+            rust_epheflag,
+            rust_helflag,
+        )
+    })
+    .map(HeliacalPheno::from)
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd_start, ipl, epheflag, type_event)")]
+fn find_conjunct_sun(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd_start: f64,
+    ipl: &Body,
+    epheflag: &CalcFlags,
+    type_event: i32,
+) -> PyResult<f64> {
+    let rust_ipl = ipl.0;
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    py.allow_threads(|| {
+        swisseph::heliacal::find_conjunct_sun(
+            &eph.inner,
+            tjd_start,
+            rust_ipl,
+            rust_epheflag,
+            type_event,
+        )
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd_start, ipl, starname, epheflag, evtyp, dperiod, dgeo)")]
+#[allow(clippy::too_many_arguments)]
+fn get_asc_obl_with_sun(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd_start: f64,
+    ipl: &Body,
+    starname: Option<&str>,
+    epheflag: &CalcFlags,
+    evtyp: i32,
+    dperiod: f64,
+    dgeo: [f64; 3],
+) -> PyResult<f64> {
+    let rust_ipl = ipl.0;
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    py.allow_threads(|| {
+        swisseph::heliacal::get_asc_obl_with_sun(
+            &eph.inner,
+            tjd_start,
+            rust_ipl,
+            starname,
+            rust_epheflag,
+            evtyp,
+            dperiod,
+            &dgeo,
+        )
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd, dgeo, datm, dobs, object_name, epheflag, helflag, type_event)")]
+#[allow(clippy::too_many_arguments)]
+fn get_heliacal_day(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    object_name: &str,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+    type_event: i32,
+) -> PyResult<f64> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let mut datm = datm;
+    let mut dobs = dobs;
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::get_heliacal_day(
+            &eph.inner,
+            tjd,
+            &dgeo,
+            &mut datm,
+            &mut dobs,
+            &name,
+            rust_epheflag,
+            rust_helflag,
+            type_event,
+        )
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd, dgeo, datm, dobs, object_name, epheflag, helflag, type_event)")]
+#[allow(clippy::too_many_arguments)]
+fn get_acronychal_day(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    object_name: &str,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+    type_event: i32,
+) -> PyResult<f64> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let mut datm = datm;
+    let mut dobs = dobs;
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::get_acronychal_day(
+            &eph.inner,
+            tjd,
+            &dgeo,
+            &mut datm,
+            &mut dobs,
+            &name,
+            rust_epheflag,
+            rust_helflag,
+            type_event,
+        )
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd, dgeo, datm, dobs, object_name, epheflag, helflag)")]
+#[allow(clippy::too_many_arguments)]
+fn time_optimum_visibility(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    object_name: &str,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+) -> PyResult<(f64, bool)> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let mut datm = datm;
+    let mut dobs = dobs;
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::time_optimum_visibility(
+            &eph.inner,
+            tjd,
+            &dgeo,
+            &mut datm,
+            &mut dobs,
+            &name,
+            rust_epheflag,
+            rust_helflag,
+        )
+    })
+    .map_err(|e| to_pyerr(py, e))
+}
+
+/// Returns ``(uncertain, tret)`` — the boundary time beyond which the object
+/// becomes invisible, and whether the result is uncertain due to a
+/// scotopic/photopic vision-mode transition.
+#[pyfunction]
+#[pyo3(text_signature = "(eph, tjd, dgeo, datm, dobs, object_name, epheflag, helflag, direct)")]
+#[allow(clippy::too_many_arguments)]
+fn time_limit_invisible(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    object_name: &str,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+    direct: f64,
+) -> PyResult<(bool, f64)> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let mut datm = datm;
+    let mut dobs = dobs;
+    let name = object_name.to_owned();
+    let mut tret = 0.0_f64;
+    py.allow_threads(|| {
+        swisseph::heliacal::time_limit_invisible(
+            &eph.inner,
+            tjd,
+            &dgeo,
+            &mut datm,
+            &mut dobs,
+            &name,
+            rust_epheflag,
+            rust_helflag,
+            direct,
+            &mut tret,
+        )
+    })
+    .map(|uncertain| (uncertain, tret))
+    .map_err(|e| to_pyerr(py, e))
+}
+
+#[pyfunction]
+#[pyo3(
+    text_signature = "(eph, tday, dgeo, datm, dobs, object_name, epheflag, helflag, type_event)"
+)]
+#[allow(clippy::too_many_arguments)]
+fn get_heliacal_details(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tday: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    object_name: &str,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+    type_event: i32,
+) -> PyResult<(f64, f64, f64)> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let mut datm = datm;
+    let mut dobs = dobs;
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::get_heliacal_details(
+            &eph.inner,
+            tday,
+            &dgeo,
+            &mut datm,
+            &mut dobs,
+            &name,
+            rust_epheflag,
+            rust_helflag,
+            type_event,
+        )
+    })
+    .map(|r| (r[0], r[1], r[2]))
+    .map_err(|e| to_pyerr(py, e))
+}
+
+/// Finds the next heliacal event after ``tjd_start_ut`` (UT1).
+///
+/// Alias: ``swe_heliacal_ut``
+#[pyfunction]
+#[pyo3(
+    text_signature = "(eph, tjd_start_ut, dgeo, datm, dobs, object_name, event, epheflag, helflag)"
+)]
+#[allow(clippy::too_many_arguments)]
+fn heliacal_ut(
+    py: Python<'_>,
+    eph: &Ephemeris,
+    tjd_start_ut: f64,
+    dgeo: [f64; 3],
+    datm: [f64; 4],
+    dobs: [f64; 6],
+    object_name: &str,
+    event: &HeliacalEventType,
+    epheflag: &CalcFlags,
+    helflag: &HeliacalFlags,
+) -> PyResult<HeliacalEvent> {
+    let rust_epheflag = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+    let rust_helflag = swisseph::HeliacalFlags::from_bits_retain(helflag.0);
+    let rust_event = event.0;
+    let mut datm = datm;
+    let mut dobs = dobs;
+    let name = object_name.to_owned();
+    py.allow_threads(|| {
+        swisseph::heliacal::heliacal_ut(
+            &eph.inner,
+            tjd_start_ut,
+            &dgeo,
+            &mut datm,
+            &mut dobs,
+            &name,
+            rust_event,
+            rust_epheflag,
+            rust_helflag,
+        )
+    })
+    .map(HeliacalEvent::from)
+    .map_err(|e| to_pyerr(py, e))
+}
+
+// ---------------------------------------------------------------------------
 // Module registration
 // ---------------------------------------------------------------------------
 
@@ -643,5 +1318,23 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(vis_lim_magn, m)?)?;
     m.add_function(wrap_pyfunction!(topo_arc_visionis, m)?)?;
     m.add_function(wrap_pyfunction!(heliacal_angle_core, m)?)?;
+    m.add_function(wrap_pyfunction!(object_loc, m)?)?;
+    m.add_function(wrap_pyfunction!(azalt_cart, m)?)?;
+    m.add_function(wrap_pyfunction!(magnitude, m)?)?;
+    m.add_function(wrap_pyfunction!(calc_rise_and_set, m)?)?;
+    m.add_function(wrap_pyfunction!(my_rise_trans, m)?)?;
+    m.add_function(wrap_pyfunction!(rise_set, m)?)?;
+    m.add_function(wrap_pyfunction!(vis_limit_mag, m)?)?;
+    m.add_function(wrap_pyfunction!(topo_arcus_visionis, m)?)?;
+    m.add_function(wrap_pyfunction!(heliacal_angle, m)?)?;
+    m.add_function(wrap_pyfunction!(heliacal_pheno_ut, m)?)?;
+    m.add_function(wrap_pyfunction!(find_conjunct_sun, m)?)?;
+    m.add_function(wrap_pyfunction!(get_asc_obl_with_sun, m)?)?;
+    m.add_function(wrap_pyfunction!(get_heliacal_day, m)?)?;
+    m.add_function(wrap_pyfunction!(get_acronychal_day, m)?)?;
+    m.add_function(wrap_pyfunction!(time_optimum_visibility, m)?)?;
+    m.add_function(wrap_pyfunction!(time_limit_invisible, m)?)?;
+    m.add_function(wrap_pyfunction!(get_heliacal_details, m)?)?;
+    m.add_function(wrap_pyfunction!(heliacal_ut, m)?)?;
     Ok(())
 }

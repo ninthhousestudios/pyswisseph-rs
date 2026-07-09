@@ -1,4 +1,5 @@
-from swisseph_rs.flags import HeliacalFlags, VisLimFlags
+from swisseph_rs.ephemeris import Ephemeris
+from swisseph_rs.flags import CalcFlags, HeliacalFlags, RiseSetFlags, VisLimFlags
 from swisseph_rs.types import Body
 
 class HeliacalEventType:
@@ -57,6 +58,7 @@ class HeliacalPheno:
     l_moon: float
     elongation: float
     illumination: float
+    def as_array(self) -> list[float]: ...
 
 class HeliacalEvent:
     start_visible: float
@@ -147,3 +149,108 @@ def heliacal_angle_core(
     azi_m: float, jdn_days_ut: float, azi_s: float,
     dgeo: list[float], datm: list[float], helflag: HeliacalFlags,
 ) -> HeliacalAngleResult: ...
+def object_loc(
+    eph: Ephemeris, jd_ut: float, dgeo: list[float], datm: list[float],
+    object_name: str, angle: int, epheflag: CalcFlags, helflag: HeliacalFlags,
+) -> float: ...
+def azalt_cart(
+    eph: Ephemeris, jd_ut: float, dgeo: list[float], datm: list[float],
+    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags,
+) -> tuple[float, float, float, float, float, float]: ...
+def magnitude(
+    eph: Ephemeris, jd_ut: float, dgeo: list[float],
+    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags,
+) -> float: ...
+def calc_rise_and_set(
+    eph: Ephemeris, tjd_start: float, ipl: Body, dgeo: list[float], datm: list[float],
+    eventflag: RiseSetFlags, epheflag: CalcFlags, helflag: HeliacalFlags,
+) -> float: ...
+def my_rise_trans(
+    eph: Ephemeris, tjd: float, ipl: Body, starname: str | None,
+    eventtype: RiseSetFlags, epheflag: CalcFlags, helflag: HeliacalFlags,
+    dgeo: list[float], datm: list[float],
+) -> float: ...
+def rise_set(
+    eph: Ephemeris, jdn_days_ut: float, dgeo: list[float], datm: list[float],
+    object_name: str, rs_event: RiseSetFlags, epheflag: CalcFlags,
+    helflag: HeliacalFlags, rim: int,
+) -> float: ...
+def vis_limit_mag(
+    eph: Ephemeris, tjd_ut: float, dgeo: list[float], datm: list[float],
+    dobs: list[float], object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags,
+) -> VisLimitResult:
+    """Limiting visual magnitude of an object at ``tjd_ut`` (UT1).
+
+    Alias: ``swe_vis_limit_mag``
+    """
+    ...
+def topo_arcus_visionis(
+    tjd_ut: float, dgeo: list[float], datm: list[float], dobs: list[float],
+    helflag: HeliacalFlags, mag: float, azi_obj: float, alt_obj: float,
+    azi_sun: float, azi_moon: float, alt_moon: float,
+) -> float:
+    """Topocentric arcus visionis at ``tjd_ut`` (UT1), degrees.
+
+    Alias: ``swe_topo_arcus_visionis``
+    """
+    ...
+def heliacal_angle(
+    tjd_ut: float, dgeo: list[float], datm: list[float], dobs: list[float],
+    helflag: HeliacalFlags, mag: float, azi_obj: float,
+    azi_sun: float, azi_moon: float, alt_moon: float,
+) -> HeliacalAngleResult:
+    """Heliacal angle (optimal altitude / arcus visionis) at ``tjd_ut`` (UT1).
+
+    Alias: ``swe_heliacal_angle``
+    """
+    ...
+def heliacal_pheno_ut(
+    eph: Ephemeris, tjd_ut: float, dgeo: list[float], datm: list[float], dobs: list[float],
+    object_name: str, event: HeliacalEventType, epheflag: CalcFlags, helflag: HeliacalFlags,
+) -> HeliacalPheno:
+    """Heliacal phenomena report at ``tjd_ut`` (UT1).
+
+    Alias: ``swe_heliacal_pheno_ut``
+    """
+    ...
+def find_conjunct_sun(
+    eph: Ephemeris, tjd_start: float, ipl: Body, epheflag: CalcFlags, type_event: int,
+) -> float: ...
+def get_asc_obl_with_sun(
+    eph: Ephemeris, tjd_start: float, ipl: Body, starname: str | None,
+    epheflag: CalcFlags, evtyp: int, dperiod: float, dgeo: list[float],
+) -> float: ...
+def get_heliacal_day(
+    eph: Ephemeris, tjd: float, dgeo: list[float], datm: list[float], dobs: list[float],
+    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags, type_event: int,
+) -> float: ...
+def get_acronychal_day(
+    eph: Ephemeris, tjd: float, dgeo: list[float], datm: list[float], dobs: list[float],
+    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags, type_event: int,
+) -> float: ...
+def time_optimum_visibility(
+    eph: Ephemeris, tjd: float, dgeo: list[float], datm: list[float], dobs: list[float],
+    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags,
+) -> tuple[float, bool]: ...
+def time_limit_invisible(
+    eph: Ephemeris, tjd: float, dgeo: list[float], datm: list[float], dobs: list[float],
+    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags, direct: float,
+) -> tuple[bool, float]:
+    """Returns ``(uncertain, tret)`` — the boundary time beyond which the object
+    becomes invisible, and whether the result is uncertain due to a
+    scotopic/photopic vision-mode transition.
+    """
+    ...
+def get_heliacal_details(
+    eph: Ephemeris, tday: float, dgeo: list[float], datm: list[float], dobs: list[float],
+    object_name: str, epheflag: CalcFlags, helflag: HeliacalFlags, type_event: int,
+) -> tuple[float, float, float]: ...
+def heliacal_ut(
+    eph: Ephemeris, tjd_start_ut: float, dgeo: list[float], datm: list[float], dobs: list[float],
+    object_name: str, event: HeliacalEventType, epheflag: CalcFlags, helflag: HeliacalFlags,
+) -> HeliacalEvent:
+    """Finds the next heliacal event after ``tjd_start_ut`` (UT1).
+
+    Alias: ``swe_heliacal_ut``
+    """
+    ...
