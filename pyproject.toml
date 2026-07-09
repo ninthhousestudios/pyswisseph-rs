@@ -15,6 +15,10 @@ module-name = "swisseph_rs._native"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "parity: differential tests against C pyswisseph (deselected by default)",
+]
+addopts = "-m 'not parity'"
 
 [dependency-groups]
 dev = [
@@ -22,4 +26,7 @@ dev = [
     "maturin>=1.8",
     "ruff>=0.11",
     "mypy>=2.2.0",
+]
+parity = [
+    "pyswisseph>=2.10",
 ]
