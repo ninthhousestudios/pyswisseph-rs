@@ -1,5 +1,8 @@
 use pyo3::prelude::*;
 
+#[macro_use]
+mod types;
+
 mod ayanamsa;
 mod azalt;
 mod config;
@@ -10,11 +13,11 @@ mod ephemeris;
 pub(crate) mod errors;
 mod flags;
 mod format;
+mod heliacal;
 mod houses;
 mod math;
 mod phenomena;
 mod sidereal_time;
-mod types;
 
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -127,6 +130,19 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         .set_item("swisseph_rs._native.crossings", &crossings_mod)?;
 
     m.add_class::<crossings::MoonCrossing>()?;
+
+    let heliacal_mod = PyModule::new(py, "heliacal")?;
+    heliacal::register(&heliacal_mod)?;
+    m.add_submodule(&heliacal_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.heliacal", &heliacal_mod)?;
+
+    m.add_class::<heliacal::HeliacalEventType>()?;
+    m.add_class::<heliacal::VisLimitResult>()?;
+    m.add_class::<heliacal::HeliacalAngleResult>()?;
+    m.add_class::<heliacal::HeliacalPheno>()?;
+    m.add_class::<heliacal::HeliacalEvent>()?;
 
     let houses_mod = PyModule::new(py, "houses")?;
     houses::register(&houses_mod)?;

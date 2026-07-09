@@ -12,7 +12,14 @@ from swisseph_rs.eclipse import (
     SolarEclipseLocal,
 )
 from swisseph_rs.crossings import MoonCrossing
-from swisseph_rs.flags import CalcFlags, EclipseFlags, NodeBits, RiseSetFlags
+from swisseph_rs.flags import CalcFlags, EclipseFlags, HeliacalFlags, NodeBits, RiseSetFlags
+from swisseph_rs.heliacal import (
+    HeliacalAngleResult,
+    HeliacalEvent,
+    HeliacalEventType,
+    HeliacalPheno,
+    VisLimitResult,
+)
 from swisseph_rs.houses import HouseResult
 from swisseph_rs.phenomena import NodesApsides, OrbitalElements, Phenomena
 from swisseph_rs.types import Body, FileData, FileDataKind, HouseSystem
@@ -463,6 +470,90 @@ class Ephemeris:
         Returns ``(dmax, dmin, dtrue)``.
 
         Alias: ``swe_orbit_max_min_true_distance``
+        """
+        ...
+    def vis_limit_mag(
+        self,
+        tjd_ut: float,
+        dgeo: list[float],
+        datm: list[float],
+        dobs: list[float],
+        object_name: str,
+        epheflag: CalcFlags,
+        helflag: HeliacalFlags,
+    ) -> VisLimitResult:
+        """Limiting visual magnitude at ``tjd_ut`` (UT1).
+
+        Alias: ``swe_vis_limit_mag``
+        """
+        ...
+    def topo_arcus_visionis(
+        self,
+        tjd_ut: float,
+        dgeo: list[float],
+        datm: list[float],
+        dobs: list[float],
+        helflag: HeliacalFlags,
+        mag: float,
+        azi_obj: float,
+        alt_obj: float,
+        azi_sun: float,
+        azi_moon: float,
+        alt_moon: float,
+    ) -> float:
+        """Topocentric arcus visionis at ``tjd_ut`` (UT1), degrees.
+
+        Alias: ``swe_topo_arcus_visionis``
+        """
+        ...
+    def heliacal_angle(
+        self,
+        tjd_ut: float,
+        dgeo: list[float],
+        datm: list[float],
+        dobs: list[float],
+        helflag: HeliacalFlags,
+        mag: float,
+        azi_obj: float,
+        azi_sun: float,
+        azi_moon: float,
+        alt_moon: float,
+    ) -> HeliacalAngleResult:
+        """Heliacal angle (optimal altitude / arcus visionis) at ``tjd_ut`` (UT1).
+
+        Alias: ``swe_heliacal_angle``
+        """
+        ...
+    def heliacal_pheno_ut(
+        self,
+        tjd_ut: float,
+        dgeo: list[float],
+        datm: list[float],
+        dobs: list[float],
+        object_name: str,
+        event: HeliacalEventType,
+        epheflag: CalcFlags,
+        helflag: HeliacalFlags,
+    ) -> HeliacalPheno:
+        """Heliacal phenomena report at ``tjd_ut`` (UT1).
+
+        Alias: ``swe_heliacal_pheno_ut``
+        """
+        ...
+    def heliacal_ut(
+        self,
+        tjd_start_ut: float,
+        dgeo: list[float],
+        datm: list[float],
+        dobs: list[float],
+        object_name: str,
+        event: HeliacalEventType,
+        epheflag: CalcFlags,
+        helflag: HeliacalFlags,
+    ) -> HeliacalEvent:
+        """Find the next heliacal event after ``tjd_start_ut`` (UT1).
+
+        Alias: ``swe_heliacal_ut``
         """
         ...
     def file_data(self, kind: FileDataKind, jd: float) -> FileData | None: ...
