@@ -18,13 +18,22 @@ provenance = "yojana:pyswisseph-rs/1 §Out of Scope; ADR 0001"
 [[constraint]]
 name = "wrapper-no-cycles"
 kind = "no_cycles"
+# Checkpoint pyswisseph-rs/22: scope reports zero matches for every glob form
+# tried (src/**, src/**/*.rs, src/*.rs) — sutra drops the scope from no_cycles
+# evaluation (kind_detail is empty; sutra bug, filed as sutra/238). Enforcement
+# is carried by the builtin workspace-wide cycle detector meanwhile (it caught
+# and blocked the real src cycle, waived at review:pyswisseph-rs/22). Expected
+# dead_constraint warning until the sutra fix lands; do not delete.
 scope = "src/**"
 severity = "blocking"
 provenance = "skill default (vidhi-sutra-seed)"
 
-# Fired at checkpoint pyswisseph-rs/9. Currently inert: sutra does not track
-# Rust mod/use as import edges (sutra/237). Will activate when that lands.
-# Threshold set ~30% above current max (src/types.rs fan_in=5 from sutra_map).
+# Fired at checkpoint pyswisseph-rs/9; threshold set ~30% above then-max
+# (src/types.rs fan_in=5). Live and binding since sutra/237 (Rust import-edge
+# tracking) landed — confirmed at checkpoint pyswisseph-rs/22 with 18 files
+# matched. The four designed hubs (types, ephemeris, errors, flags) exceed the
+# threshold structurally and carry per-file waivers with rationale; the
+# threshold stays tight to guard every non-hub module.
 [[constraint]]
 name = "wrapper-fan-in"
 kind = "max_fan_in"
