@@ -234,3 +234,114 @@ def test_file_data_kind_from_types_accepted():
     eph = Ephemeris(EphemerisConfig())
     result = eph.file_data(FDK.PLANET, 2451545.0)
     assert result is None
+
+
+# ---------------------------------------------------------------------------
+# Ephemeris.calc() — spot values
+# ---------------------------------------------------------------------------
+
+J2000 = 2451545.0
+
+
+def test_calc_sun_longitude():
+    eph = Ephemeris(EphemerisConfig())
+    r = eph.calc(J2000, Body.SUN, CalcFlags.SPEED)
+    assert isinstance(r, CalcResult)
+    assert abs(r.data[0] - 280.368166558278) < 1e-6
+
+
+def test_calc_moon_longitude():
+    eph = Ephemeris(EphemerisConfig())
+    r = eph.calc(J2000, Body.MOON, CalcFlags.SPEED)
+    assert abs(r.data[0] - 223.3148945942656) < 1e-6
+
+
+def test_calc_mars_no_speed():
+    eph = Ephemeris(EphemerisConfig())
+    r = eph.calc(J2000, Body.MARS, CalcFlags(0))
+    assert abs(r.data[0] - 327.9627402812649) < 1e-6
+    assert r.data[3] == 0.0
+    assert r.data[4] == 0.0
+    assert r.data[5] == 0.0
+
+
+def test_calc_true_node():
+    eph = Ephemeris(EphemerisConfig())
+    r = eph.calc(J2000, Body.TRUE_NODE, CalcFlags.SPEED)
+    assert abs(r.data[0] - 123.95332911114139) < 1e-6
+
+
+def test_calc_equatorial():
+    eph = Ephemeris(EphemerisConfig())
+    r = eph.calc(J2000, Body.SUN, CalcFlags.SPEED | CalcFlags.EQUATORIAL)
+    assert abs(r.data[0] - 281.2775703742019) < 1e-6
+    assert abs(r.data[1] - (-23.03248395049781)) < 1e-6
+
+
+def test_calc_flags_used_fallback():
+    """Requesting Swiss on a Moshier ephemeris falls back; flags_used reflects Moshier."""
+    eph = Ephemeris(EphemerisConfig())
+    r = eph.calc(J2000, Body.SUN, CalcFlags.SWIEPH | CalcFlags.SPEED)
+    assert r.flags_used & CalcFlags.MOSEPH
+
+
+def test_calc_returns_six_tuple():
+    eph = Ephemeris(EphemerisConfig())
+    r = eph.calc(J2000, Body.SUN, CalcFlags.SPEED)
+    assert isinstance(r.data, tuple)
+    assert len(r.data) == 6
+    assert all(isinstance(v, float) for v in r.data)
+
+
+# ---------------------------------------------------------------------------
+# Ephemeris.calc() — error paths
+# ---------------------------------------------------------------------------
+
+
+def test_calc_chiron_moshier_raises():
+    from swisseph_rs.errors import EphemerisNotAvailable
+
+    eph = Ephemeris(EphemerisConfig())
+    with pytest.raises(EphemerisNotAvailable):
+        eph.calc(J2000, Body.CHIRON, CalcFlags.SPEED)
+
+
+# ---------------------------------------------------------------------------
+# Ephemeris.calc_ut() — spot values
+# ---------------------------------------------------------------------------
+
+
+def test_calc_ut_sun():
+    eph = Ephemeris(EphemerisConfig())
+    r = eph.calc_ut(J2000, Body.SUN, CalcFlags.SPEED)
+    assert isinstance(r, CalcResult)
+    assert abs(r.data[0] - 280.36891967534336) < 1e-6
+
+
+def test_calc_ut_differs_from_calc():
+    """calc_ut applies delta_t internally, so the result differs from calc at the same JD."""
+    eph = Ephemeris(EphemerisConfig())
+    r_tt = eph.calc(J2000, Body.SUN, CalcFlags.SPEED)
+    r_ut = eph.calc_ut(J2000, Body.SUN, CalcFlags.SPEED)
+    assert r_tt.data[0] != r_ut.data[0]
+
+
+# ---------------------------------------------------------------------------
+# Ephemeris.calc_pctr() — error paths (Moshier not supported)
+# ---------------------------------------------------------------------------
+
+
+def test_calc_pctr_moshier_raises():
+    from swisseph_rs.errors import CError
+
+    eph = Ephemeris(EphemerisConfig())
+    with pytest.raises(CError):
+        eph.calc_pctr(J2000, Body.MOON, Body.SUN, CalcFlags.SPEED)
+
+
+def test_calc_pctr_same_body_raises():
+    from swisseph_rs.errors import CError
+
+    eph = Ephemeris(EphemerisConfig())
+    with pytest.raises(CError):
+        eph.calc_pctr(J2000, Body.SUN, Body.SUN, CalcFlags.SPEED)

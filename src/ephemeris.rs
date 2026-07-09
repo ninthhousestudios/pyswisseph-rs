@@ -109,6 +109,67 @@ impl Ephemeris {
             .map(FileData::from)
     }
 
+    /// Calculate positions of a body at a given Julian Day (TT).
+    ///
+    /// Alias: ``swe_calc``
+    #[pyo3(text_signature = "(self, jd_tt, body, flags)")]
+    fn calc(
+        &self,
+        py: Python<'_>,
+        jd_tt: f64,
+        body: &Body,
+        flags: &CalcFlags,
+    ) -> PyResult<CalcResult> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.calc(jd_tt, rust_body, rust_flags))
+            .map(CalcResult::from)
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Calculate positions of a body at a given Julian Day (UT).
+    ///
+    /// Alias: ``swe_calc_ut``
+    #[pyo3(text_signature = "(self, jd_ut, body, flags)")]
+    fn calc_ut(
+        &self,
+        py: Python<'_>,
+        jd_ut: f64,
+        body: &Body,
+        flags: &CalcFlags,
+    ) -> PyResult<CalcResult> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.calc_ut(jd_ut, rust_body, rust_flags))
+            .map(CalcResult::from)
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Planetocentric position of body as seen from center.
+    ///
+    /// Swiss/JPL only (Moshier and body==center both error).
+    ///
+    /// Alias: ``swe_calc_pctr``
+    #[pyo3(text_signature = "(self, jd_tt, body, center, flags)")]
+    fn calc_pctr(
+        &self,
+        py: Python<'_>,
+        jd_tt: f64,
+        body: &Body,
+        center: &Body,
+        flags: &CalcFlags,
+    ) -> PyResult<CalcResult> {
+        let rust_body = body.0;
+        let rust_center = center.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| {
+            self.inner
+                .calc_pctr(jd_tt, rust_body, rust_center, rust_flags)
+        })
+        .map(CalcResult::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "Ephemeris(source={})",
