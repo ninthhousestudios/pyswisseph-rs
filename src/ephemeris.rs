@@ -3,7 +3,8 @@ use pyo3::prelude::*;
 use crate::config::EphemerisConfig;
 use crate::errors::to_pyerr;
 use crate::flags::CalcFlags;
-use crate::types::{Body, FileData, FileDataKind};
+use crate::houses::HouseResult;
+use crate::types::{Body, FileData, FileDataKind, HouseSystem};
 
 // ---------------------------------------------------------------------------
 // CalcResult
@@ -143,6 +144,105 @@ impl Ephemeris {
         py.allow_threads(|| self.inner.calc_ut(jd_ut, rust_body, rust_flags))
             .map(CalcResult::from)
             .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Compute house cusps and angular points at a Julian Day (UT).
+    ///
+    /// Alias: ``swe_houses``
+    #[pyo3(text_signature = "(self, tjd_ut, geolat, geolon, hsys)")]
+    fn houses(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        geolat: f64,
+        geolon: f64,
+        hsys: &HouseSystem,
+    ) -> PyResult<HouseResult> {
+        let rust_hsys = hsys.0;
+        py.allow_threads(|| self.inner.houses(tjd_ut, geolat, geolon, rust_hsys))
+            .map(HouseResult::from)
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Compute house cusps with flags at a Julian Day (UT).
+    ///
+    /// Alias: ``swe_houses_ex``
+    #[pyo3(text_signature = "(self, tjd_ut, flags, geolat, geolon, hsys)")]
+    fn houses_ex(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        flags: &CalcFlags,
+        geolat: f64,
+        geolon: f64,
+        hsys: &HouseSystem,
+    ) -> PyResult<HouseResult> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_hsys = hsys.0;
+        py.allow_threads(|| {
+            self.inner
+                .houses_ex(tjd_ut, rust_flags, geolat, geolon, rust_hsys)
+        })
+        .map(HouseResult::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Compute house cusps with flags and speeds at a Julian Day (UT).
+    ///
+    /// Alias: ``swe_houses_ex2``
+    #[pyo3(text_signature = "(self, tjd_ut, flags, geolat, geolon, hsys)")]
+    fn houses_ex2(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        flags: &CalcFlags,
+        geolat: f64,
+        geolon: f64,
+        hsys: &HouseSystem,
+    ) -> PyResult<HouseResult> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_hsys = hsys.0;
+        py.allow_threads(|| {
+            self.inner
+                .houses_ex2(tjd_ut, rust_flags, geolat, geolon, rust_hsys)
+        })
+        .map(HouseResult::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Gauquelin sector position at a Julian Day (UT).
+    ///
+    /// Alias: ``swe_gauquelin_sector``
+    #[pyo3(text_signature = "(self, t_ut, body, starname, flags, imeth, geopos, atpress, attemp)")]
+    #[allow(clippy::too_many_arguments)]
+    fn gauquelin_sector(
+        &self,
+        py: Python<'_>,
+        t_ut: f64,
+        body: &Body,
+        starname: Option<&str>,
+        flags: &CalcFlags,
+        imeth: i32,
+        geopos: [f64; 3],
+        atpress: f64,
+        attemp: f64,
+    ) -> PyResult<f64> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let owned_star: Option<String> = starname.map(|s| s.to_owned());
+        py.allow_threads(|| {
+            self.inner.gauquelin_sector(
+                t_ut,
+                rust_body,
+                owned_star.as_deref(),
+                rust_flags,
+                imeth,
+                geopos,
+                atpress,
+                attemp,
+            )
+        })
+        .map_err(|e| to_pyerr(py, e))
     }
 
     /// Planetocentric position of body as seen from center.

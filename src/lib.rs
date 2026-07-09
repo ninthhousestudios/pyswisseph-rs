@@ -5,6 +5,7 @@ mod date;
 mod ephemeris;
 pub(crate) mod errors;
 mod flags;
+mod houses;
 mod types;
 
 #[pymodule]
@@ -77,6 +78,16 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     m.add_class::<ephemeris::Ephemeris>()?;
     m.add_class::<ephemeris::CalcResult>()?;
+
+    let houses_mod = PyModule::new(py, "houses")?;
+    houses::register(&houses_mod)?;
+    m.add_submodule(&houses_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.houses", &houses_mod)?;
+
+    m.add_class::<houses::AscMc>()?;
+    m.add_class::<houses::HouseResult>()?;
 
     Ok(())
 }

@@ -1,0 +1,83 @@
+from swisseph_rs.config import AstroModels
+from swisseph_rs.types import HouseSystem
+
+class AscMc:
+    ascendant: float
+    mc: float
+    armc: float
+    vertex: float
+    equatorial_ascendant: float
+    coascendant_koch: float
+    coascendant_munkasey: float
+    polar_ascendant: float
+
+    def as_array(self) -> list[float]: ...
+
+class HouseResult:
+    cusps: list[float]
+    cusp_speeds: list[float]
+    ascmc: AscMc
+    ascmc_speeds: AscMc
+
+def houses_armc(
+    armc: float,
+    geolat: float,
+    eps: float,
+    hsys: HouseSystem,
+    sundec: float | None = None,
+) -> HouseResult:
+    """Compute house cusps from ARMC (no Ephemeris needed).
+
+    Alias: ``swe_houses_armc_ex2``
+    """
+    ...
+
+def sidereal_houses_trad(
+    armc: float,
+    geolat: float,
+    eps: float,
+    hsys: HouseSystem,
+    sundec: float | None,
+    ayanamsa: float,
+) -> HouseResult: ...
+
+def sidereal_houses_ecl_t0(
+    tjde: float,
+    armc: float,
+    eps: float,
+    nutlo: tuple[float, float],
+    lat: float,
+    hsys: HouseSystem,
+    sundec: float | None,
+    t0: float,
+    ayan_t0: float,
+    models: AstroModels,
+) -> HouseResult: ...
+
+def sidereal_houses_ssypl(
+    tjde: float,
+    armc: float,
+    eps: float,
+    nutlo: tuple[float, float],
+    lat: float,
+    hsys: HouseSystem,
+    sundec: float | None,
+    t0: float,
+    ayan_t0: float,
+    models: AstroModels,
+) -> HouseResult: ...
+
+def house_pos(
+    armc: float,
+    geolat: float,
+    eps: float,
+    hsys: HouseSystem,
+    ecl_lon: float,
+    ecl_lat: float,
+    sundec: float | None = None,
+) -> float:
+    """Continuous house position (1.0..13.0) for a given ecliptic point.
+
+    Alias: ``swe_house_pos``
+    """
+    ...
