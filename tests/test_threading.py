@@ -128,6 +128,7 @@ def _calc_only_batch(eph, jd_start, n_jds):
 
 
 class TestGILReleaseSpeedup:
+    @pytest.mark.gil_speedup
     def test_multithreaded_faster_than_serial(self, eph):
         """Wall time with N threads < serial, proving GIL is released."""
         n_workers = min(4, os.cpu_count() or 2)

@@ -35,8 +35,9 @@ module-name = "swisseph_rs._native"
 testpaths = ["tests"]
 markers = [
     "parity: differential tests against C pyswisseph (deselected by default)",
+    "gil_speedup: timing-sensitive GIL-release speedup proof (deselected by default)",
 ]
-addopts = "-m 'not parity'"
+addopts = "-m 'not parity and not gil_speedup'"
 
 [dependency-groups]
 dev = [
