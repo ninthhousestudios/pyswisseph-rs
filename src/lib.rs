@@ -4,6 +4,7 @@ mod ayanamsa;
 mod azalt;
 mod config;
 mod date;
+mod eclipse;
 mod ephemeris;
 pub(crate) mod errors;
 mod flags;
@@ -86,6 +87,23 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     m.add_class::<ephemeris::Ephemeris>()?;
     m.add_class::<ephemeris::CalcResult>()?;
+
+    let eclipse_mod = PyModule::new(py, "eclipse")?;
+    eclipse::register(&eclipse_mod)?;
+    m.add_submodule(&eclipse_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.eclipse", &eclipse_mod)?;
+
+    m.add_class::<eclipse::EclipseWhere>()?;
+    m.add_class::<eclipse::EclipseHow>()?;
+    m.add_class::<eclipse::SolarEclipseGlobal>()?;
+    m.add_class::<eclipse::SolarEclipseLocal>()?;
+    m.add_class::<eclipse::LunarEclipseHow>()?;
+    m.add_class::<eclipse::LunarEclipseGlobal>()?;
+    m.add_class::<eclipse::LunarEclipseLocal>()?;
+    m.add_class::<eclipse::OccultGlobal>()?;
+    m.add_class::<eclipse::OccultLocal>()?;
 
     let houses_mod = PyModule::new(py, "houses")?;
     houses::register(&houses_mod)?;

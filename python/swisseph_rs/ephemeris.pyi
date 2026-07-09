@@ -1,6 +1,17 @@
 from swisseph_rs.azalt import AzAltDir, HorDir
 from swisseph_rs.config import EphemerisConfig
-from swisseph_rs.flags import CalcFlags
+from swisseph_rs.eclipse import (
+    EclipseHow,
+    EclipseWhere,
+    LunarEclipseGlobal,
+    LunarEclipseHow,
+    LunarEclipseLocal,
+    OccultGlobal,
+    OccultLocal,
+    SolarEclipseGlobal,
+    SolarEclipseLocal,
+)
+from swisseph_rs.flags import CalcFlags, EclipseFlags
 from swisseph_rs.houses import HouseResult
 from swisseph_rs.types import Body, FileData, FileDataKind, HouseSystem
 
@@ -87,6 +98,149 @@ class Ephemeris:
         """Gauquelin sector position at a Julian Day (UT).
 
         Alias: ``swe_gauquelin_sector``
+        """
+        ...
+    def gauquelin_sector_geometric(
+        self,
+        t_ut: float,
+        body: Body,
+        starname: str | None,
+        imeth: int,
+        flags: CalcFlags,
+        geolon: float,
+        geolat: float,
+    ) -> float:
+        """Geometric Gauquelin sector (imeth 0 or 1) at a Julian Day (UT).
+
+        Alias: ``swe_gauquelin_sector``
+        """
+        ...
+    def sol_eclipse_where(
+        self, tjd_ut: float, ifl: CalcFlags
+    ) -> EclipseWhere:
+        """Geographic position of central line of a solar eclipse.
+
+        Alias: ``swe_sol_eclipse_where``
+        """
+        ...
+    def eclipse_how_at(
+        self,
+        tjd_ut: float,
+        ipl: Body,
+        starname: str | None,
+        ifl: CalcFlags,
+        geopos: tuple[float, float, float],
+    ) -> EclipseHow:
+        """Raw local eclipse/occultation circumstances."""
+        ...
+    def sol_eclipse_how(
+        self,
+        tjd_ut: float,
+        ifl: CalcFlags,
+        geopos: tuple[float, float, float],
+    ) -> EclipseHow:
+        """Local circumstances of a solar eclipse at a specific observer.
+
+        Alias: ``swe_sol_eclipse_how``
+        """
+        ...
+    def sol_eclipse_when_glob(
+        self,
+        tjd_start: float,
+        ifl: CalcFlags,
+        ifltype: EclipseFlags,
+        backward: bool,
+    ) -> SolarEclipseGlobal:
+        """Global solar eclipse search.
+
+        Alias: ``swe_sol_eclipse_when_glob``
+        """
+        ...
+    def sol_eclipse_when_loc(
+        self,
+        tjd_start: float,
+        ifl: CalcFlags,
+        geopos: tuple[float, float, float],
+        backward: bool,
+    ) -> SolarEclipseLocal:
+        """Local solar eclipse search.
+
+        Alias: ``swe_sol_eclipse_when_loc``
+        """
+        ...
+    def lun_eclipse_how(
+        self,
+        tjd_ut: float,
+        ifl: CalcFlags,
+        geopos: tuple[float, float, float],
+    ) -> LunarEclipseHow:
+        """Local circumstances of a lunar eclipse.
+
+        Alias: ``swe_lun_eclipse_how``
+        """
+        ...
+    def lun_eclipse_when(
+        self,
+        tjd_start: float,
+        ifl: CalcFlags,
+        ifltype: EclipseFlags,
+        backward: bool,
+    ) -> LunarEclipseGlobal:
+        """Global lunar eclipse search.
+
+        Alias: ``swe_lun_eclipse_when``
+        """
+        ...
+    def lun_eclipse_when_loc(
+        self,
+        tjd_start: float,
+        ifl: CalcFlags,
+        geopos: tuple[float, float, float],
+        backward: bool,
+    ) -> LunarEclipseLocal:
+        """Local lunar eclipse search.
+
+        Alias: ``swe_lun_eclipse_when_loc``
+        """
+        ...
+    def lun_occult_where(
+        self,
+        tjd_ut: float,
+        body: Body,
+        starname: str | None,
+        ifl: CalcFlags,
+    ) -> EclipseWhere:
+        """Geographic position of maximal lunar occultation.
+
+        Alias: ``swe_lun_occult_where``
+        """
+        ...
+    def lun_occult_when_glob(
+        self,
+        tjd_start: float,
+        body: Body,
+        starname: str | None,
+        ifl: CalcFlags,
+        ifltype: EclipseFlags,
+        backward: bool,
+    ) -> OccultGlobal:
+        """Global occultation search.
+
+        Alias: ``swe_lun_occult_when_glob``
+        """
+        ...
+    def lun_occult_when_loc(
+        self,
+        tjd_start: float,
+        body: Body,
+        starname: str | None,
+        ifl: CalcFlags,
+        geopos: tuple[float, float, float],
+        backward: bool,
+    ) -> OccultLocal:
+        """Local occultation search.
+
+        Alias: ``swe_lun_occult_when_loc``
         """
         ...
     def get_ayanamsa_ex(self, jd_tt: float, flags: CalcFlags) -> float:
