@@ -1,5 +1,6 @@
 import os
 import pathlib
+from typing import Self, final
 
 from swisseph_rs.flags import SiderealBits
 from swisseph_rs.types import (
@@ -14,18 +15,22 @@ from swisseph_rs.types import (
     SiderealTimeModel,
 )
 
+__all__ = ["AstroModels", "EphemerisConfig", "TopoPosition"]
+
+@final
 class TopoPosition:
     longitude: float
     latitude: float
     altitude: float
-    def __init__(
-        self,
+    def __new__(
+        cls,
         *,
         longitude: float,
         latitude: float,
         altitude: float,
-    ) -> None: ...
+    ) -> Self: ...
 
+@final
 class AstroModels:
     delta_t: DeltaTModel
     prec_longterm: PrecessionModel
@@ -35,19 +40,20 @@ class AstroModels:
     jplhor_mode: JplHorMode
     jplhora_mode: JplHoraMode
     sidereal_time: SiderealTimeModel
-    def __init__(
-        self,
+    def __new__(
+        cls,
         *,
-        delta_t: DeltaTModel = ...,
-        prec_longterm: PrecessionModel = ...,
-        prec_shortterm: PrecessionModel = ...,
-        nutation: NutationModel = ...,
-        bias: BiasModel = ...,
-        jplhor_mode: JplHorMode = ...,
-        jplhora_mode: JplHoraMode = ...,
-        sidereal_time: SiderealTimeModel = ...,
-    ) -> None: ...
+        delta_t: DeltaTModel | None = ...,
+        prec_longterm: PrecessionModel | None = ...,
+        prec_shortterm: PrecessionModel | None = ...,
+        nutation: NutationModel | None = ...,
+        bias: BiasModel | None = ...,
+        jplhor_mode: JplHorMode | None = ...,
+        jplhora_mode: JplHoraMode | None = ...,
+        sidereal_time: SiderealTimeModel | None = ...,
+    ) -> Self: ...
 
+@final
 class EphemerisConfig:
     ephemeris_source: EphemerisSource
     ephe_path: pathlib.Path | None
@@ -65,23 +71,23 @@ class EphemerisConfig:
     leap_seconds_file: pathlib.Path | None
     asteroid_numbers: list[int]
     planet_moon_numbers: list[int]
-    def __init__(
-        self,
+    def __new__(
+        cls,
         *,
-        ephemeris_source: EphemerisSource = ...,
+        ephemeris_source: EphemerisSource | None = ...,
         ephe_path: str | os.PathLike[str] | None = ...,
         jpl_filename: str | None = ...,
         sidereal_mode: SiderealMode | None = ...,
         sidereal_t0: float = ...,
         sidereal_ayan_t0: float = ...,
-        sidereal_bits: SiderealBits = ...,
+        sidereal_bits: SiderealBits | None = ...,
         sidereal_t0_is_ut: bool = ...,
         topographic: TopoPosition | None = ...,
-        astro_models: AstroModels = ...,
+        astro_models: AstroModels | None = ...,
         tidal_acceleration: float | None = ...,
         delta_t_userdef: float | None = ...,
         extra_leap_seconds: list[int] = ...,
         leap_seconds_file: str | os.PathLike[str] | None = ...,
         asteroid_numbers: list[int] = ...,
         planet_moon_numbers: list[int] = ...,
-    ) -> None: ...
+    ) -> Self: ...

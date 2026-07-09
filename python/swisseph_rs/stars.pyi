@@ -1,3 +1,8 @@
+from typing import final
+
+__all__ = ["Star", "StarCatalog", "builtin_star", "load_catalog"]
+
+@final
 class Star:
     name: str
     bayer: str
@@ -11,6 +16,7 @@ class Star:
     parall: float
     mag: float
 
+@final
 class StarCatalog:
     @property
     def bayer_records(self) -> list[Star]: ...

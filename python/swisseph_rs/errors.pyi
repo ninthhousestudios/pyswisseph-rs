@@ -1,3 +1,23 @@
+__all__ = [
+    "BeyondEphemerisLimits",
+    "CError",
+    "CircumpolarBody",
+    "EphemerisNotAvailable",
+    "FileFormat",
+    "FileNotFound",
+    "InvalidBody",
+    "InvalidCalendarType",
+    "InvalidDate",
+    "InvalidHouseSystem",
+    "InvalidLeapSecond",
+    "InvalidSiderealMode",
+    "InvalidTime",
+    "SiderealModeRequiresFixedStars",
+    "SwissephError",
+    "UnsupportedEphemeris",
+    "UnsupportedFlags",
+]
+
 class SwissephError(Exception): ...
 
 class InvalidBody(SwissephError):

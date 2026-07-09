@@ -1,7 +1,22 @@
+from typing import final
+
 from swisseph_rs.ephemeris import Ephemeris
 from swisseph_rs.flags import CalcFlags
 from swisseph_rs.types import Body
 
+__all__ = [
+    "MoonCrossing",
+    "helio_cross",
+    "helio_cross_ut",
+    "mooncross",
+    "mooncross_node",
+    "mooncross_node_ut",
+    "mooncross_ut",
+    "solcross",
+    "solcross_ut",
+]
+
+@final
 class MoonCrossing:
     jd: float
     longitude: float

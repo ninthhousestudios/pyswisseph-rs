@@ -1,7 +1,12 @@
+from typing import final
+
 from swisseph_rs.ephemeris import Ephemeris
 from swisseph_rs.flags import CalcFlags
 from swisseph_rs.types import Body
 
+__all__ = ["NodesApsides", "OrbitalElements", "Phenomena", "pheno", "pheno_ut"]
+
+@final
 class Phenomena:
     phase_angle: float
     phase: float
@@ -11,12 +16,14 @@ class Phenomena:
     horizontal_parallax: float
     flags_used: CalcFlags
 
+@final
 class NodesApsides:
     ascending: tuple[float, float, float, float, float, float]
     descending: tuple[float, float, float, float, float, float]
     perihelion: tuple[float, float, float, float, float, float]
     aphelion: tuple[float, float, float, float, float, float]
 
+@final
 class OrbitalElements:
     semi_major_axis: float
     eccentricity: float

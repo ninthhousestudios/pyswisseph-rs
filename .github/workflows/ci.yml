@@ -18,6 +18,17 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy -- -D warnings
 
+  stubtest:
+    name: Stubtest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - name: Build extension
+        run: uv run maturin develop --uv
+      - run: uv run python -m mypy.stubtest swisseph_rs --allowlist stubtest-allowlist.txt
+
   test:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

@@ -1,11 +1,26 @@
+from typing import final
+
+__all__ = [
+    "AzAltDir",
+    "HorDir",
+    "RefracDir",
+    "azalt",
+    "azalt_rev",
+    "refrac",
+    "refrac_extended",
+]
+
+@final
 class RefracDir:
     TRUE_TO_APP: RefracDir
     APP_TO_TRUE: RefracDir
 
+@final
 class AzAltDir:
     ECL_TO_HOR: AzAltDir
     EQU_TO_HOR: AzAltDir
 
+@final
 class HorDir:
     HOR_TO_ECL: HorDir
     HOR_TO_EQU: HorDir

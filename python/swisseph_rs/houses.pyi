@@ -1,6 +1,19 @@
+from typing import final
+
 from swisseph_rs.config import AstroModels
 from swisseph_rs.types import HouseSystem
 
+__all__ = [
+    "AscMc",
+    "HouseResult",
+    "house_pos",
+    "houses_armc",
+    "sidereal_houses_ecl_t0",
+    "sidereal_houses_ssypl",
+    "sidereal_houses_trad",
+]
+
+@final
 class AscMc:
     ascendant: float
     mc: float
@@ -13,6 +26,7 @@ class AscMc:
 
     def as_array(self) -> list[float]: ...
 
+@final
 class HouseResult:
     cusps: list[float]
     cusp_speeds: list[float]

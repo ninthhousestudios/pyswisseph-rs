@@ -1,5 +1,20 @@
+from typing import final
+
 from swisseph_rs.flags import EclipseFlags
 
+__all__ = [
+    "EclipseHow",
+    "EclipseWhere",
+    "LunarEclipseGlobal",
+    "LunarEclipseHow",
+    "LunarEclipseLocal",
+    "OccultGlobal",
+    "OccultLocal",
+    "SolarEclipseGlobal",
+    "SolarEclipseLocal",
+]
+
+@final
 class EclipseWhere:
     central_longitude: float
     central_latitude: float
@@ -12,6 +27,7 @@ class EclipseWhere:
     cos_penumbra_half_angle: float
     flags: EclipseFlags
 
+@final
 class EclipseHow:
     magnitude: float
     diameter_ratio: float
@@ -26,6 +42,7 @@ class EclipseHow:
     saros_member: float
     flags: EclipseFlags
 
+@final
 class SolarEclipseGlobal:
     time_maximum: float
     time_ra_conjunction: float
@@ -37,6 +54,7 @@ class SolarEclipseGlobal:
     time_centerline_end: float
     flags: EclipseFlags
 
+@final
 class SolarEclipseLocal:
     time_maximum: float
     time_first_contact: float
@@ -48,6 +66,7 @@ class SolarEclipseLocal:
     attr: EclipseHow
     flags: EclipseFlags
 
+@final
 class LunarEclipseHow:
     umbral_magnitude: float
     penumbral_magnitude: float
@@ -59,6 +78,7 @@ class LunarEclipseHow:
     saros_member: float
     flags: EclipseFlags
 
+@final
 class LunarEclipseGlobal:
     time_maximum: float
     time_partial_begin: float
@@ -69,6 +89,7 @@ class LunarEclipseGlobal:
     time_penumbral_end: float
     flags: EclipseFlags
 
+@final
 class LunarEclipseLocal:
     time_maximum: float
     time_partial_begin: float
@@ -82,6 +103,7 @@ class LunarEclipseLocal:
     attr: LunarEclipseHow
     flags: EclipseFlags
 
+@final
 class OccultGlobal:
     time_maximum: float
     time_ra_conjunction: float
@@ -93,6 +115,7 @@ class OccultGlobal:
     time_centerline_end: float
     flags: EclipseFlags
 
+@final
 class OccultLocal:
     time_maximum: float
     time_first_contact: float

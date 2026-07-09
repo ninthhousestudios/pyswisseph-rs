@@ -1,7 +1,71 @@
+from typing import Self, final
+
 from swisseph_rs.ephemeris import Ephemeris
 from swisseph_rs.flags import CalcFlags, HeliacalFlags, RiseSetFlags, VisLimFlags
 from swisseph_rs.types import Body
 
+__all__ = [
+    "HeliacalAngleResult",
+    "HeliacalEvent",
+    "HeliacalEventType",
+    "HeliacalPheno",
+    "VisLimitResult",
+    "airmass",
+    "app_alt_from_topo_alt",
+    "azalt_cart",
+    "bcity",
+    "bday",
+    "bm",
+    "bn",
+    "bsky",
+    "btwi",
+    "calc_rise_and_set",
+    "cva",
+    "default_heliacal_parameters",
+    "deltam",
+    "distance_angle",
+    "find_conjunct_sun",
+    "get_acronychal_day",
+    "get_asc_obl_with_sun",
+    "get_heliacal_day",
+    "get_heliacal_details",
+    "heliacal_angle",
+    "heliacal_angle_core",
+    "heliacal_pheno_ut",
+    "heliacal_ut",
+    "hour_angle",
+    "ka",
+    "kelvin",
+    "koz",
+    "kr",
+    "kt",
+    "kw",
+    "magnitude",
+    "moon_phase",
+    "moons_brightness",
+    "my_rise_trans",
+    "object_loc",
+    "object_to_body",
+    "optic_factor",
+    "pres_e_from_pres_s",
+    "pupil_dia",
+    "rise_set",
+    "sun_ra",
+    "tanh_manual",
+    "temp_e_from_temp_s",
+    "time_limit_invisible",
+    "time_optimum_visibility",
+    "tolower_string_star",
+    "topo_alt_from_app_alt",
+    "topo_arc_visionis",
+    "topo_arcus_visionis",
+    "vis_lim_magn",
+    "vis_limit_mag",
+    "xext",
+    "xlay",
+]
+
+@final
 class HeliacalEventType:
     MORNING_FIRST: HeliacalEventType
     EVENING_LAST: HeliacalEventType
@@ -9,9 +73,10 @@ class HeliacalEventType:
     MORNING_LAST: HeliacalEventType
     ACRONYMCHAL_RISING: HeliacalEventType
     ACRONYMCHAL_SETTING: HeliacalEventType
-    def __init__(self, value: int) -> None: ...
+    def __new__(cls, value: int) -> Self: ...
     def __int__(self) -> int: ...
 
+@final
 class VisLimitResult:
     limiting_magnitude: float
     altitude_object: float
@@ -24,11 +89,13 @@ class VisLimitResult:
     vision: VisLimFlags
     below_horizon: bool
 
+@final
 class HeliacalAngleResult:
     optimal_altitude: float
     arcus_visionis: float
     sun_altitude_diff: float
 
+@final
 class HeliacalPheno:
     tc_altitude: float
     tc_apparent_altitude: float
@@ -60,6 +127,7 @@ class HeliacalPheno:
     illumination: float
     def as_array(self) -> list[float]: ...
 
+@final
 class HeliacalEvent:
     start_visible: float
     optimum_visibility: float

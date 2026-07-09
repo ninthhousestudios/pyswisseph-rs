@@ -1,3 +1,5 @@
+from typing import Self, final
+
 from swisseph_rs.azalt import AzAltDir, HorDir
 from swisseph_rs.config import EphemerisConfig
 from swisseph_rs.eclipse import (
@@ -30,15 +32,27 @@ from swisseph_rs.houses import HouseResult
 from swisseph_rs.phenomena import NodesApsides, OrbitalElements, Phenomena
 from swisseph_rs.types import Body, FileData, FileDataKind, HouseSystem
 
+__all__ = [
+    "CalcResult",
+    "Ephemeris",
+    "NodesApsides",
+    "OrbitalElements",
+    "Phenomena",
+    "RiseSetResult",
+]
+
+@final
 class RiseSetResult:
     time: float
 
+@final
 class CalcResult:
     data: tuple[float, float, float, float, float, float]
     flags_used: CalcFlags
 
+@final
 class Ephemeris:
-    def __init__(self, config: EphemerisConfig) -> None: ...
+    def __new__(cls, config: EphemerisConfig) -> Self: ...
     def config(self) -> EphemerisConfig: ...
     def effective_config(
         self, flags: CalcFlags, config: EphemerisConfig
