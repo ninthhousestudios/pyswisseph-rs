@@ -261,15 +261,43 @@ impl EphemerisConfig {
         planet_moon_numbers: Vec<i32>,
     ) -> Self {
         let d = swisseph::config::EphemerisConfig::default();
+
+        // When a sidereal mode is set, populate t0/ayan_t0/t0_is_ut from the
+        // mode's lookup table (mirroring set_sidereal_mode in the Rust crate).
+        // The user's sidereal_t0/ayan_t0 are forwarded so that user-defined
+        // mode 255 still works, and set_sidereal_mode handles the dispatch.
+        let (sid_t0, sid_ayan_t0, sid_t0_is_ut, sid_bits) = if let Some(mode) = sidereal_mode {
+            let mut tmp = swisseph::config::EphemerisConfig::default();
+            let bits_int = sidereal_bits.map_or(0, |b| b.0);
+            tmp.set_sidereal_mode(
+                mode.0 as i32 | bits_int as i32,
+                sidereal_t0,
+                sidereal_ayan_t0,
+            );
+            (
+                tmp.sidereal_t0,
+                tmp.sidereal_ayan_t0,
+                tmp.sidereal_t0_is_ut,
+                SiderealBits(tmp.sidereal_bits.bits()),
+            )
+        } else {
+            (
+                sidereal_t0,
+                sidereal_ayan_t0,
+                sidereal_t0_is_ut,
+                sidereal_bits.unwrap_or(SiderealBits(d.sidereal_bits.bits())),
+            )
+        };
+
         Self {
             ephemeris_source: ephemeris_source.unwrap_or(EphemerisSource(d.ephemeris_source)),
             ephe_path,
             jpl_filename,
             sidereal_mode,
-            sidereal_t0,
-            sidereal_ayan_t0,
-            sidereal_bits: sidereal_bits.unwrap_or(SiderealBits(d.sidereal_bits.bits())),
-            sidereal_t0_is_ut,
+            sidereal_t0: sid_t0,
+            sidereal_ayan_t0: sid_ayan_t0,
+            sidereal_bits: sid_bits,
+            sidereal_t0_is_ut: sid_t0_is_ut,
             topographic,
             astro_models: astro_models.unwrap_or_else(|| AstroModels::from(d.astro_models)),
             tidal_acceleration,

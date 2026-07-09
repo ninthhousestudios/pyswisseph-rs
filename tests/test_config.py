@@ -181,10 +181,12 @@ def test_config_custom_fields():
     assert c.ephe_path == pathlib.Path("/data/ephe")
     assert c.jpl_filename == "de441.eph"
     assert c.sidereal_mode == SiderealMode.LAHIRI
-    assert c.sidereal_t0 == 2451545.0
-    assert c.sidereal_ayan_t0 == 23.85
+    # For standard modes, set_sidereal_mode populates t0/ayan_t0 from the
+    # mode's lookup table (user-provided values only apply to mode 255).
+    assert c.sidereal_t0 == 2435553.5
+    assert c.sidereal_ayan_t0 == pytest.approx(23.245524743, abs=1e-9)
     assert c.sidereal_bits == SiderealBits.ECL_T0
-    assert c.sidereal_t0_is_ut is True
+    assert c.sidereal_t0_is_ut is False
     assert c.topographic.longitude == 13.4
     assert c.astro_models.nutation == NutationModel.IAU_1980
     assert c.tidal_acceleration == 25.82

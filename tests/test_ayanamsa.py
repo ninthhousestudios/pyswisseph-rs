@@ -45,15 +45,15 @@ def _eph(mode):
 class TestEphemerisGetAyanamsaEx:
     def test_lahiri(self):
         val = _eph(SiderealMode.LAHIRI).get_ayanamsa_ex(J2000, FLAGS_EMPTY)
-        assert val == pytest.approx(92.53011828952197, abs=1e-8)
+        assert val == pytest.approx(23.853222456319372, abs=1e-8)
 
     def test_fagan_bradley(self):
         val = _eph(SiderealMode.FAGAN_BRADLEY).get_ayanamsa_ex(J2000, FLAGS_EMPTY)
-        assert val == pytest.approx(92.5205798765403, abs=1e-8)
+        assert val == pytest.approx(24.736430097045456, abs=1e-8)
 
     def test_krishnamurti(self):
         val = _eph(SiderealMode.KRISHNAMURTI).get_ayanamsa_ex(J2000, FLAGS_EMPTY)
-        assert val == pytest.approx(92.5205798765403, abs=1e-8)
+        assert val == pytest.approx(23.756370142936987, abs=1e-8)
 
     def test_returns_float(self):
         val = _eph(SiderealMode.LAHIRI).get_ayanamsa_ex(J2000, FLAGS_EMPTY)
@@ -63,17 +63,17 @@ class TestEphemerisGetAyanamsaEx:
 class TestEphemerisGetAyanamsa:
     def test_lahiri(self):
         val = _eph(SiderealMode.LAHIRI).get_ayanamsa(J2000)
-        assert val == pytest.approx(92.53398815865779, abs=1e-8)
+        assert val == pytest.approx(23.8570923254552, abs=1e-8)
 
     def test_fagan_bradley(self):
         val = _eph(SiderealMode.FAGAN_BRADLEY).get_ayanamsa(J2000)
-        assert val == pytest.approx(92.52444974567612, abs=1e-8)
+        assert val == pytest.approx(24.740299966181283, abs=1e-8)
 
 
 class TestEphemerisGetAyanamsaUt:
     def test_lahiri(self):
         val = _eph(SiderealMode.LAHIRI).get_ayanamsa_ut(J2000, FLAGS_EMPTY)
-        assert val == pytest.approx(92.53011831922882, abs=1e-8)
+        assert val == pytest.approx(23.853222486029065, abs=1e-8)
 
     def test_differs_from_tt(self):
         eph = _eph(SiderealMode.LAHIRI)
@@ -154,7 +154,7 @@ class TestFreeGetAyanamsaEx:
     def test_lahiri(self):
         cfg = EphemerisConfig(sidereal_mode=SiderealMode.LAHIRI)
         val = ayanamsa.get_ayanamsa_ex(cfg, J2000, FLAGS_EMPTY, AstroModels())
-        assert val == pytest.approx(92.53398815865779, abs=1e-8)
+        assert val == pytest.approx(23.8570923254552, abs=1e-8)
 
     def test_fixstar_mode_raises(self):
         cfg = EphemerisConfig(sidereal_mode=SiderealMode.GAL_CENT_0_SAG)
@@ -166,7 +166,7 @@ class TestFreeGetAyaCorrection:
     def test_lahiri(self):
         cfg = EphemerisConfig(sidereal_mode=SiderealMode.LAHIRI)
         val = ayanamsa.get_aya_correction(cfg, FLAGS_EMPTY, AstroModels())
-        assert val == pytest.approx(-0.02258967459061978, abs=1e-10)
+        assert val == pytest.approx(-3.621159464728407e-05, abs=1e-10)
 
     def test_returns_float(self):
         cfg = EphemerisConfig(sidereal_mode=SiderealMode.FAGAN_BRADLEY)
@@ -178,7 +178,7 @@ class TestFreeGetAyanamsaExNut:
     def test_lahiri(self):
         cfg = EphemerisConfig(sidereal_mode=SiderealMode.LAHIRI)
         val = ayanamsa.get_ayanamsa_ex_nut(cfg, J2000, FLAGS_EMPTY, AstroModels())
-        assert val == pytest.approx(92.53011828952197, abs=1e-8)
+        assert val == pytest.approx(23.853222456319372, abs=1e-8)
 
 
 class TestFreeGetAyanamsaWithSpeed:
@@ -187,8 +187,8 @@ class TestFreeGetAyanamsaWithSpeed:
         aya_deg, speed = ayanamsa.get_ayanamsa_with_speed(
             cfg, J2000, FLAGS_EMPTY, AstroModels()
         )
-        assert aya_deg == pytest.approx(92.53398815865779, abs=1e-8)
-        assert speed == pytest.approx(3.824078476100112e-05, abs=1e-12)
+        assert aya_deg == pytest.approx(23.8570923254552, abs=1e-8)
+        assert speed == pytest.approx(3.824476380032138e-05, abs=1e-12)
 
     def test_returns_tuple(self):
         cfg = EphemerisConfig(sidereal_mode=SiderealMode.LAHIRI)

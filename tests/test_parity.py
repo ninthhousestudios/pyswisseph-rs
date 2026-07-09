@@ -228,8 +228,10 @@ class TestAyanamsa:
 
     @pytest.mark.parametrize("mode_c,mode_name", MODES)
     def test_ayanamsa_modes(self, mode_c: int, mode_name: str):
+        # Use get_ayanamsa_ex_ut (not legacy get_ayanamsa_ut which uses
+        # Newcomb precession); our binding wraps the _ex path.
         swe.set_sid_mode(mode_c)
-        c_aya = swe.get_ayanamsa_ut(2451545.0)
+        c_flags, c_aya = swe.get_ayanamsa_ex_ut(2451545.0, swe.FLG_SWIEPH)
 
         mode_rs = getattr(sr.SiderealMode, mode_name)
         cfg = sr.EphemerisConfig(sidereal_mode=mode_rs)
@@ -241,7 +243,7 @@ class TestAyanamsa:
     @pytest.mark.parametrize("jd,label", TEST_DATES[:3])
     def test_ayanamsa_dates(self, jd: float, label: str):
         swe.set_sid_mode(1)  # Lahiri
-        c_aya = swe.get_ayanamsa_ut(jd)
+        c_flags, c_aya = swe.get_ayanamsa_ex_ut(jd, swe.FLG_SWIEPH)
 
         cfg = sr.EphemerisConfig(sidereal_mode=sr.SiderealMode.LAHIRI)
         eph = sr.Ephemeris(cfg)
