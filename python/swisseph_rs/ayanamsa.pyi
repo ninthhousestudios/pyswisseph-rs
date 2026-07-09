@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from swisseph_rs.config import AstroModels, EphemerisConfig
 from swisseph_rs.flags import CalcFlags
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from swisseph_rs._native.types import (
     CalendarType,
     SiderealMode,

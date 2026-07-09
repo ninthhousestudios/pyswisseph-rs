@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 __all__ = ["cs2degstr", "cs2lonlatstr", "cs2timestr", "csroundsec"]
 
 def csroundsec(x: int) -> int:

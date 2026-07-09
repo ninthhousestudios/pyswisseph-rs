@@ -4,9 +4,27 @@ build-backend = "maturin"
 
 [project]
 name = "pyswisseph-rs"
+description = "Python bindings for the swisseph-rs crate — a pure-Rust Swiss Ephemeris"
 requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
 dynamic = ["version"]
+readme = "README.md"
+authors = [
+    { name = "Ninth House Studios", email = "josh@ninthhousestudios.com" },
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ninthhousestudios/pyswisseph-rs"
+"Source (Rust crate)" = "https://github.com/ninthhousestudios/swisseph-rs"
 
 [tool.maturin]
 features = ["pyo3/abi3-py311"]

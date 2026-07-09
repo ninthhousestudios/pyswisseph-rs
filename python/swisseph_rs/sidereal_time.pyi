@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 from swisseph_rs.config import EphemerisConfig
 
 __all__ = ["sidereal_time", "sidereal_time0"]
