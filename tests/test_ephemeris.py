@@ -8,7 +8,7 @@ from swisseph_rs import (
     EphemerisConfig,
     EphemerisSource,
 )
-from swisseph_rs.ephemeris import FileData, FileDataKind
+from swisseph_rs.types import FileData, FileDataKind
 
 
 # ---------------------------------------------------------------------------
@@ -226,3 +226,11 @@ def test_submodule_reexport():
     from swisseph_rs.ephemeris import Ephemeris as EphFromSub
 
     assert EphFromSub is Ephemeris
+
+
+def test_file_data_kind_from_types_accepted():
+    from swisseph_rs.types import FileDataKind as FDK
+
+    eph = Ephemeris(EphemerisConfig())
+    result = eph.file_data(FDK.PLANET, 2451545.0)
+    assert result is None
