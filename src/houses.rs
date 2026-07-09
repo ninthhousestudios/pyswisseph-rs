@@ -216,19 +216,17 @@ fn sidereal_houses_ssypl(
 ///
 /// Alias: ``swe_house_pos``
 #[pyfunction]
-#[pyo3(signature = (armc, geolat, eps, hsys, ecl_lon, ecl_lat, sundec=None))]
-#[allow(clippy::too_many_arguments)]
+#[pyo3(signature = (armc, geolat, eps, hsys, xpin, sundec=None))]
 fn house_pos(
     py: Python<'_>,
     armc: f64,
     geolat: f64,
     eps: f64,
     hsys: &HouseSystem,
-    ecl_lon: f64,
-    ecl_lat: f64,
+    xpin: [f64; 2],
     sundec: Option<f64>,
 ) -> PyResult<f64> {
-    swisseph::houses::house_pos(armc, geolat, eps, hsys.0, [ecl_lon, ecl_lat], sundec)
+    swisseph::houses::house_pos(armc, geolat, eps, hsys.0, xpin, sundec)
         .map_err(|e| to_pyerr(py, e))
 }
 

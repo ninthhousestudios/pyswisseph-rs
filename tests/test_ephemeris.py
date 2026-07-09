@@ -331,6 +331,39 @@ def test_calc_ut_differs_from_calc():
 # ---------------------------------------------------------------------------
 
 
+# ---------------------------------------------------------------------------
+# Ephemeris.calc_with_config() / calc_ut_with_config()
+# ---------------------------------------------------------------------------
+
+
+def test_calc_with_config_matches_calc():
+    cfg = EphemerisConfig()
+    eph = Ephemeris(cfg)
+    r = eph.calc(J2000, Body.SUN, CalcFlags.SPEED)
+    r_wc = eph.calc_with_config(J2000, Body.SUN, CalcFlags.SPEED, cfg)
+    assert abs(r.data[0] - r_wc.data[0]) < 1e-12
+
+
+def test_calc_with_config_override():
+    eph = Ephemeris(EphemerisConfig())
+    cfg_other = EphemerisConfig(tidal_acceleration=25.82)
+    r = eph.calc_with_config(J2000, Body.SUN, CalcFlags.SPEED, cfg_other)
+    assert isinstance(r, CalcResult)
+
+
+def test_calc_ut_with_config_matches_calc_ut():
+    cfg = EphemerisConfig()
+    eph = Ephemeris(cfg)
+    r = eph.calc_ut(J2000, Body.SUN, CalcFlags.SPEED)
+    r_wc = eph.calc_ut_with_config(J2000, Body.SUN, CalcFlags.SPEED, cfg)
+    assert abs(r.data[0] - r_wc.data[0]) < 1e-12
+
+
+# ---------------------------------------------------------------------------
+# Ephemeris.calc_pctr() — error paths (Moshier not supported)
+# ---------------------------------------------------------------------------
+
+
 def test_calc_pctr_moshier_raises():
     from swisseph_rs.errors import CError
 

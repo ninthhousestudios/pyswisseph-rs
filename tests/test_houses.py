@@ -139,7 +139,7 @@ def test_ascmc_as_array():
 def test_house_pos():
     eph = Ephemeris(EphemerisConfig())
     r = eph.houses(J2000, LONDON_LAT, LONDON_LON, HouseSystem.PLACIDUS)
-    pos = house_pos(r.ascmc.armc, LONDON_LAT, 23.44, HouseSystem.PLACIDUS, 280.0, 0.0)
+    pos = house_pos(r.ascmc.armc, LONDON_LAT, 23.44, HouseSystem.PLACIDUS, [280.0, 0.0])
     assert isinstance(pos, float)
     assert abs(pos - 10.021953100095265) < 1e-6
 
@@ -147,7 +147,7 @@ def test_house_pos():
 def test_house_pos_sundec_optional():
     eph = Ephemeris(EphemerisConfig())
     r = eph.houses(J2000, LONDON_LAT, LONDON_LON, HouseSystem.PLACIDUS)
-    pos = house_pos(r.ascmc.armc, LONDON_LAT, 23.44, HouseSystem.PLACIDUS, 280.0, 0.0)
+    pos = house_pos(r.ascmc.armc, LONDON_LAT, 23.44, HouseSystem.PLACIDUS, [280.0, 0.0])
     assert 1.0 <= pos <= 13.0
 
 

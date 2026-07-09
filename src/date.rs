@@ -11,6 +11,9 @@ use crate::types::UtcComponents;
 // julday / revjul
 // ---------------------------------------------------------------------------
 
+/// Convert a calendar date to Julian Day number.
+///
+/// Alias: ``swe_julday``
 #[pyfunction]
 #[pyo3(signature = (year, month, day, hour, cal))]
 fn julday(py: Python<'_>, year: i32, month: i32, day: i32, hour: f64, cal: i32) -> PyResult<f64> {

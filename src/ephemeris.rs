@@ -93,11 +93,17 @@ impl Ephemeris {
         py.allow_threads(|| self.inner.delta_t(swisseph::types::JdUt1(jd_ut)))
     }
 
+    /// Display name for a body (built-in table, file header, or fictitious catalog).
+    ///
+    /// Alias: ``swe_get_planet_name``
     fn get_planet_name(&self, py: Python<'_>, body: &Body) -> String {
         let rust_body = body.0;
         py.allow_threads(|| self.inner.get_planet_name(rust_body))
     }
 
+    /// Ephemeris file covering the given epoch, or ``None`` for Moshier source.
+    ///
+    /// Alias: ``swe_get_current_file_data``
     fn file_data(&self, py: Python<'_>, kind: &FileDataKind, jd: f64) -> Option<FileData> {
         let rust_kind = kind.0;
         py.allow_threads(|| self.inner.file_data(rust_kind, jd))
@@ -128,6 +134,27 @@ impl Ephemeris {
             .map_err(|e| to_pyerr(py, e))
     }
 
+    /// Same as :meth:`calc` but with an explicit config override.
+    #[pyo3(text_signature = "(self, jd_tt, body, flags, config)")]
+    fn calc_with_config(
+        &self,
+        py: Python<'_>,
+        jd_tt: f64,
+        body: &Body,
+        flags: &CalcFlags,
+        config: &EphemerisConfig,
+    ) -> PyResult<CalcResult> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_config: swisseph::config::EphemerisConfig = config.into();
+        py.allow_threads(|| {
+            self.inner
+                .calc_with_config(jd_tt, rust_body, rust_flags, &rust_config)
+        })
+        .map(CalcResult::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
     /// Calculate positions of a body at a given Julian Day (UT).
     ///
     /// Alias: ``swe_calc_ut``
@@ -144,6 +171,27 @@ impl Ephemeris {
         py.allow_threads(|| self.inner.calc_ut(jd_ut, rust_body, rust_flags))
             .map(CalcResult::from)
             .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Same as :meth:`calc_ut` but with an explicit config override.
+    #[pyo3(text_signature = "(self, jd_ut, body, flags, config)")]
+    fn calc_ut_with_config(
+        &self,
+        py: Python<'_>,
+        jd_ut: f64,
+        body: &Body,
+        flags: &CalcFlags,
+        config: &EphemerisConfig,
+    ) -> PyResult<CalcResult> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_config: swisseph::config::EphemerisConfig = config.into();
+        py.allow_threads(|| {
+            self.inner
+                .calc_ut_with_config(jd_ut, rust_body, rust_flags, &rust_config)
+        })
+        .map(CalcResult::from)
+        .map_err(|e| to_pyerr(py, e))
     }
 
     /// Compute house cusps and angular points at a Julian Day (UT).
