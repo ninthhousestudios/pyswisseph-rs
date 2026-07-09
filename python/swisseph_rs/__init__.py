@@ -17,8 +17,10 @@ from swisseph_rs._native import (
     EphemerisConfig,
     TopoPosition,
     AstroModels,
+    Ephemeris,
+    CalcResult,
 )
-from swisseph_rs import config, date, errors, flags, types
+from swisseph_rs import config, date, ephemeris, errors, flags, types
 
 __all__ = [
     "SwissephError",
@@ -39,8 +41,11 @@ __all__ = [
     "EphemerisConfig",
     "TopoPosition",
     "AstroModels",
+    "Ephemeris",
+    "CalcResult",
     "config",
     "date",
+    "ephemeris",
     "errors",
     "flags",
     "types",

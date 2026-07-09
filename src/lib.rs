@@ -2,6 +2,7 @@ use pyo3::prelude::*;
 
 mod config;
 mod date;
+mod ephemeris;
 pub(crate) mod errors;
 mod flags;
 mod types;
@@ -66,6 +67,16 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     py.import("sys")?
         .getattr("modules")?
         .set_item("swisseph_rs._native.date", &date_mod)?;
+
+    let ephemeris_mod = PyModule::new(py, "ephemeris")?;
+    ephemeris::register(&ephemeris_mod)?;
+    m.add_submodule(&ephemeris_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.ephemeris", &ephemeris_mod)?;
+
+    m.add_class::<ephemeris::Ephemeris>()?;
+    m.add_class::<ephemeris::CalcResult>()?;
 
     Ok(())
 }
