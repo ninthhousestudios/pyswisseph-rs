@@ -18,6 +18,7 @@ mod houses;
 mod math;
 mod phenomena;
 mod sidereal_time;
+mod stars;
 
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -130,6 +131,16 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         .set_item("swisseph_rs._native.crossings", &crossings_mod)?;
 
     m.add_class::<crossings::MoonCrossing>()?;
+
+    let stars_mod = PyModule::new(py, "stars")?;
+    stars::register(&stars_mod)?;
+    m.add_submodule(&stars_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.stars", &stars_mod)?;
+
+    m.add_class::<stars::Star>()?;
+    m.add_class::<stars::StarCatalog>()?;
 
     let heliacal_mod = PyModule::new(py, "heliacal")?;
     heliacal::register(&heliacal_mod)?;

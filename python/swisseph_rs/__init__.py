@@ -32,6 +32,8 @@ from swisseph_rs._native import (
     LunarEclipseLocal,
     OccultGlobal,
     OccultLocal,
+    Star,
+    StarCatalog,
     HeliacalEventType,
     VisLimitResult,
     HeliacalAngleResult,
@@ -60,6 +62,7 @@ from swisseph_rs import (
     math,
     phenomena,
     sidereal_time,
+    stars,
     types,
 )
 
@@ -97,6 +100,8 @@ __all__ = [
     "LunarEclipseLocal",
     "OccultGlobal",
     "OccultLocal",
+    "Star",
+    "StarCatalog",
     "HeliacalEventType",
     "VisLimitResult",
     "HeliacalAngleResult",
@@ -123,5 +128,6 @@ __all__ = [
     "math",
     "phenomena",
     "sidereal_time",
+    "stars",
     "types",
 ]

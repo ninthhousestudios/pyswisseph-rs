@@ -62,6 +62,35 @@ class Ephemeris:
         Alias: ``swe_calc_pctr``
         """
         ...
+    def fixstar2(
+        self, star: str, jd_tt: float, flags: CalcFlags
+    ) -> tuple[str, CalcResult]:
+        """Fixed-star position at ``jd_tt`` (TT).
+
+        ``star`` is searched case-insensitively. Returns ``(canonical_name, result)``.
+
+        Alias: ``swe_fixstar2``
+        """
+        ...
+    def fixstar2_with_config(
+        self, star: str, jd_tt: float, flags: CalcFlags, config: EphemerisConfig
+    ) -> tuple[str, CalcResult]:
+        """Same as :meth:`fixstar2` but with an explicit config override."""
+        ...
+    def fixstar2_ut(
+        self, star: str, jd_ut: float, flags: CalcFlags
+    ) -> tuple[str, CalcResult]:
+        """UT-based :meth:`fixstar2`.
+
+        Alias: ``swe_fixstar2_ut``
+        """
+        ...
+    def fixstar2_mag(self, star: str) -> tuple[str, float]:
+        """Magnitude lookup for a star by name. Catalog file only.
+
+        Alias: ``swe_fixstar2_mag``
+        """
+        ...
     def houses(
         self, tjd_ut: float, geolat: float, geolon: float, hsys: HouseSystem
     ) -> HouseResult:

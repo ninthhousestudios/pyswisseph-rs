@@ -861,6 +861,78 @@ impl Ephemeris {
     }
 
     // -------------------------------------------------------------------
+    // Fixed stars
+    // -------------------------------------------------------------------
+
+    /// Fixed-star position at ``jd_tt`` (TT).
+    ///
+    /// ``star`` is searched case-insensitively. Returns ``(canonical_name, CalcResult)``
+    /// where canonical_name is ``"traditional,bayer"``.
+    ///
+    /// Alias: ``swe_fixstar2``
+    #[pyo3(text_signature = "(self, star, jd_tt, flags)")]
+    fn fixstar2(
+        &self,
+        py: Python<'_>,
+        star: &str,
+        jd_tt: f64,
+        flags: &CalcFlags,
+    ) -> PyResult<(String, CalcResult)> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.fixstar2(star, jd_tt, rust_flags))
+            .map(|(name, cr)| (name, CalcResult::from(cr)))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Same as :meth:`fixstar2` but with an explicit config override.
+    #[pyo3(text_signature = "(self, star, jd_tt, flags, config)")]
+    fn fixstar2_with_config(
+        &self,
+        py: Python<'_>,
+        star: &str,
+        jd_tt: f64,
+        flags: &CalcFlags,
+        config: &EphemerisConfig,
+    ) -> PyResult<(String, CalcResult)> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_config: swisseph::config::EphemerisConfig = config.into();
+        py.allow_threads(|| {
+            self.inner
+                .fixstar2_with_config(star, jd_tt, rust_flags, &rust_config)
+        })
+        .map(|(name, cr)| (name, CalcResult::from(cr)))
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// UT-based :meth:`fixstar2`.
+    ///
+    /// Alias: ``swe_fixstar2_ut``
+    #[pyo3(text_signature = "(self, star, jd_ut, flags)")]
+    fn fixstar2_ut(
+        &self,
+        py: Python<'_>,
+        star: &str,
+        jd_ut: f64,
+        flags: &CalcFlags,
+    ) -> PyResult<(String, CalcResult)> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.fixstar2_ut(star, jd_ut, rust_flags))
+            .map(|(name, cr)| (name, CalcResult::from(cr)))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Magnitude lookup for a star by name. Catalog file only.
+    ///
+    /// Returns ``(canonical_name, magnitude)``.
+    ///
+    /// Alias: ``swe_fixstar2_mag``
+    #[pyo3(text_signature = "(self, star)")]
+    fn fixstar2_mag(&self, py: Python<'_>, star: &str) -> PyResult<(String, f64)> {
+        py.allow_threads(|| self.inner.fixstar2_mag(star))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    // -------------------------------------------------------------------
     // Ayanamsa
     // -------------------------------------------------------------------
 
