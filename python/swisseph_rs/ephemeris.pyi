@@ -12,8 +12,9 @@ from swisseph_rs.eclipse import (
     SolarEclipseLocal,
 )
 from swisseph_rs.crossings import MoonCrossing
-from swisseph_rs.flags import CalcFlags, EclipseFlags, RiseSetFlags
+from swisseph_rs.flags import CalcFlags, EclipseFlags, NodeBits, RiseSetFlags
 from swisseph_rs.houses import HouseResult
+from swisseph_rs.phenomena import NodesApsides, OrbitalElements, Phenomena
 from swisseph_rs.types import Body, FileData, FileDataKind, HouseSystem
 
 class RiseSetResult:
@@ -402,6 +403,66 @@ class Ephemeris:
         Returns ``(lon_or_ra, lat_or_dec)`` in degrees.
 
         Alias: ``swe_azalt_rev``
+        """
+        ...
+    def pheno(
+        self, tjd_et: float, body: Body, flags: CalcFlags
+    ) -> Phenomena:
+        """Planetary phenomena at ``tjd_et`` (TT).
+
+        Alias: ``swe_pheno``
+        """
+        ...
+    def pheno_with_config(
+        self, tjd_et: float, body: Body, flags: CalcFlags, config: EphemerisConfig
+    ) -> Phenomena:
+        """Same as :meth:`pheno` but with an explicit config override."""
+        ...
+    def pheno_ut(
+        self, tjd_ut: float, body: Body, flags: CalcFlags
+    ) -> Phenomena:
+        """UT-based :meth:`pheno`.
+
+        Alias: ``swe_pheno_ut``
+        """
+        ...
+    def pheno_ut_with_config(
+        self, tjd_ut: float, body: Body, flags: CalcFlags, config: EphemerisConfig
+    ) -> Phenomena:
+        """UT-based :meth:`pheno_with_config`."""
+        ...
+    def nod_aps(
+        self, tjd_et: float, body: Body, flags: CalcFlags, method: NodeBits
+    ) -> NodesApsides:
+        """Nodes and apsides at ``tjd_et`` (TT).
+
+        Alias: ``swe_nod_aps``
+        """
+        ...
+    def nod_aps_ut(
+        self, tjd_ut: float, body: Body, flags: CalcFlags, method: NodeBits
+    ) -> NodesApsides:
+        """UT-based :meth:`nod_aps`.
+
+        Alias: ``swe_nod_aps_ut``
+        """
+        ...
+    def get_orbital_elements(
+        self, tjd_et: float, body: Body, flags: CalcFlags
+    ) -> OrbitalElements:
+        """Osculating (Keplerian) orbital elements at ``tjd_et`` (TT).
+
+        Alias: ``swe_get_orbital_elements``
+        """
+        ...
+    def orbit_max_min_true_distance(
+        self, tjd_et: float, body: Body, flags: CalcFlags
+    ) -> tuple[float, float, float]:
+        """Maximum, minimum, and current true distance (AU) at ``tjd_et`` (TT).
+
+        Returns ``(dmax, dmin, dtrue)``.
+
+        Alias: ``swe_orbit_max_min_true_distance``
         """
         ...
     def file_data(self, kind: FileDataKind, jd: float) -> FileData | None: ...

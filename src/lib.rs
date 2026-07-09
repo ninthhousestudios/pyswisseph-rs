@@ -12,6 +12,7 @@ mod flags;
 mod format;
 mod houses;
 mod math;
+mod phenomena;
 mod sidereal_time;
 mod types;
 
@@ -89,6 +90,17 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<ephemeris::Ephemeris>()?;
     m.add_class::<ephemeris::CalcResult>()?;
     m.add_class::<ephemeris::RiseSetResult>()?;
+
+    let phenomena_mod = PyModule::new(py, "phenomena")?;
+    phenomena::register(&phenomena_mod)?;
+    m.add_submodule(&phenomena_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.phenomena", &phenomena_mod)?;
+
+    m.add_class::<phenomena::Phenomena>()?;
+    m.add_class::<phenomena::NodesApsides>()?;
+    m.add_class::<phenomena::OrbitalElements>()?;
 
     let eclipse_mod = PyModule::new(py, "eclipse")?;
     eclipse::register(&eclipse_mod)?;

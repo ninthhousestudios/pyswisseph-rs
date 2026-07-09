@@ -6,8 +6,9 @@ use crate::eclipse::{
     SolarEclipseGlobal, SolarEclipseLocal,
 };
 use crate::errors::to_pyerr;
-use crate::flags::{CalcFlags, EclipseFlags, RiseSetFlags};
+use crate::flags::{CalcFlags, EclipseFlags, NodeBits, RiseSetFlags};
 use crate::houses::HouseResult;
+use crate::phenomena::{NodesApsides, OrbitalElements, Phenomena};
 use crate::types::{Body, FileData, FileDataKind, HouseSystem};
 
 // ---------------------------------------------------------------------------
@@ -986,6 +987,181 @@ impl Ephemeris {
         let rust_dir = dir.0;
         let r = py.allow_threads(|| self.inner.azalt_rev(tjd_ut, rust_dir, geopos, xin));
         (r[0], r[1])
+    }
+
+    // -------------------------------------------------------------------
+    // Phenomena & orbital
+    // -------------------------------------------------------------------
+
+    /// Planetary phenomena at ``tjd_et`` (TT): phase angle, phase,
+    /// elongation, apparent diameter/magnitude, horizontal parallax.
+    ///
+    /// Alias: ``swe_pheno``
+    #[pyo3(text_signature = "(self, tjd_et, body, flags)")]
+    fn pheno(
+        &self,
+        py: Python<'_>,
+        tjd_et: f64,
+        body: &Body,
+        flags: &CalcFlags,
+    ) -> PyResult<Phenomena> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.pheno(tjd_et, rust_body, rust_flags))
+            .map(Phenomena::from)
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Same as :meth:`pheno` but with an explicit config override.
+    #[pyo3(text_signature = "(self, tjd_et, body, flags, config)")]
+    fn pheno_with_config(
+        &self,
+        py: Python<'_>,
+        tjd_et: f64,
+        body: &Body,
+        flags: &CalcFlags,
+        config: &EphemerisConfig,
+    ) -> PyResult<Phenomena> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_config: swisseph::config::EphemerisConfig = config.into();
+        py.allow_threads(|| {
+            self.inner
+                .pheno_with_config(tjd_et, rust_body, rust_flags, &rust_config)
+        })
+        .map(Phenomena::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// UT-based :meth:`pheno`.
+    ///
+    /// Alias: ``swe_pheno_ut``
+    #[pyo3(text_signature = "(self, tjd_ut, body, flags)")]
+    fn pheno_ut(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        body: &Body,
+        flags: &CalcFlags,
+    ) -> PyResult<Phenomena> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.pheno_ut(tjd_ut, rust_body, rust_flags))
+            .map(Phenomena::from)
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// UT-based :meth:`pheno_with_config`.
+    #[pyo3(text_signature = "(self, tjd_ut, body, flags, config)")]
+    fn pheno_ut_with_config(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        body: &Body,
+        flags: &CalcFlags,
+        config: &EphemerisConfig,
+    ) -> PyResult<Phenomena> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_config: swisseph::config::EphemerisConfig = config.into();
+        py.allow_threads(|| {
+            self.inner
+                .pheno_ut_with_config(tjd_ut, rust_body, rust_flags, &rust_config)
+        })
+        .map(Phenomena::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Nodes and apsides at ``tjd_et`` (TT).
+    ///
+    /// Alias: ``swe_nod_aps``
+    #[pyo3(text_signature = "(self, tjd_et, body, flags, method)")]
+    fn nod_aps(
+        &self,
+        py: Python<'_>,
+        tjd_et: f64,
+        body: &Body,
+        flags: &CalcFlags,
+        method: &NodeBits,
+    ) -> PyResult<NodesApsides> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_method = swisseph::NodApsMethod::from_bits_retain(method.0);
+        py.allow_threads(|| {
+            self.inner
+                .nod_aps(tjd_et, rust_body, rust_flags, rust_method)
+        })
+        .map(NodesApsides::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// UT-based :meth:`nod_aps`.
+    ///
+    /// Alias: ``swe_nod_aps_ut``
+    #[pyo3(text_signature = "(self, tjd_ut, body, flags, method)")]
+    fn nod_aps_ut(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        body: &Body,
+        flags: &CalcFlags,
+        method: &NodeBits,
+    ) -> PyResult<NodesApsides> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_method = swisseph::NodApsMethod::from_bits_retain(method.0);
+        py.allow_threads(|| {
+            self.inner
+                .nod_aps_ut(tjd_ut, rust_body, rust_flags, rust_method)
+        })
+        .map(NodesApsides::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Osculating (Keplerian) orbital elements at ``tjd_et`` (TT).
+    ///
+    /// Rejects Sun, lunar nodes, apsides. Note: ``CalcFlags.TOPOCTR`` is
+    /// bit-aliased as ``ORBEL_AA`` here (sum masses inside the orbit).
+    ///
+    /// Alias: ``swe_get_orbital_elements``
+    #[pyo3(text_signature = "(self, tjd_et, body, flags)")]
+    fn get_orbital_elements(
+        &self,
+        py: Python<'_>,
+        tjd_et: f64,
+        body: &Body,
+        flags: &CalcFlags,
+    ) -> PyResult<OrbitalElements> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| {
+            self.inner
+                .get_orbital_elements(tjd_et, rust_body, rust_flags)
+        })
+        .map(OrbitalElements::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Maximum, minimum, and current true distance at ``tjd_et`` (TT), AU.
+    ///
+    /// Returns ``(dmax, dmin, dtrue)``.
+    ///
+    /// Alias: ``swe_orbit_max_min_true_distance``
+    #[pyo3(text_signature = "(self, tjd_et, body, flags)")]
+    fn orbit_max_min_true_distance(
+        &self,
+        py: Python<'_>,
+        tjd_et: f64,
+        body: &Body,
+        flags: &CalcFlags,
+    ) -> PyResult<(f64, f64, f64)> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| {
+            self.inner
+                .orbit_max_min_true_distance(tjd_et, rust_body, rust_flags)
+        })
+        .map_err(|e| to_pyerr(py, e))
     }
 
     fn __repr__(&self) -> String {
