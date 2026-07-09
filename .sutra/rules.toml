@@ -18,12 +18,9 @@ provenance = "yojana:pyswisseph-rs/1 §Out of Scope; ADR 0001"
 [[constraint]]
 name = "wrapper-no-cycles"
 kind = "no_cycles"
-# Checkpoint pyswisseph-rs/22: scope reports zero matches for every glob form
-# tried (src/**, src/**/*.rs, src/*.rs) — sutra drops the scope from no_cycles
-# evaluation (kind_detail is empty; sutra bug, filed as sutra/238). Enforcement
-# is carried by the builtin workspace-wide cycle detector meanwhile (it caught
-# and blocked the real src cycle, waived at review:pyswisseph-rs/22). Expected
-# dead_constraint warning until the sutra fix lands; do not delete.
+# Scoped to src/** — catches the wrapper-module cycle (ephemeris → heliacal →
+# phenomena) which is waived as structural. The Python-package cycle
+# (__init__.py re-export chain) remains on builtin:cycles with its own waiver.
 scope = "src/**"
 severity = "blocking"
 provenance = "skill default (vidhi-sutra-seed)"
