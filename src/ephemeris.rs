@@ -6,9 +6,32 @@ use crate::eclipse::{
     SolarEclipseGlobal, SolarEclipseLocal,
 };
 use crate::errors::to_pyerr;
-use crate::flags::{CalcFlags, EclipseFlags};
+use crate::flags::{CalcFlags, EclipseFlags, RiseSetFlags};
 use crate::houses::HouseResult;
 use crate::types::{Body, FileData, FileDataKind, HouseSystem};
+
+// ---------------------------------------------------------------------------
+// RiseSetResult
+// ---------------------------------------------------------------------------
+
+#[pyclass(frozen, get_all, module = "swisseph_rs.ephemeris")]
+#[derive(Clone)]
+pub struct RiseSetResult {
+    pub time: f64,
+}
+
+#[pymethods]
+impl RiseSetResult {
+    fn __repr__(&self) -> String {
+        format!("RiseSetResult(time={:.6})", self.time)
+    }
+}
+
+impl From<swisseph::riseset::RiseSetResult> for RiseSetResult {
+    fn from(r: swisseph::riseset::RiseSetResult) -> Self {
+        Self { time: r.time }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // CalcResult
@@ -580,6 +603,90 @@ impl Ephemeris {
         .map_err(|e| to_pyerr(py, e))
     }
 
+    // -------------------------------------------------------------------
+    // Rise / set / transit
+    // -------------------------------------------------------------------
+
+    /// Rise/set/meridian-transit search with true-horizon altitude.
+    ///
+    /// Alias: ``swe_rise_trans_true_hor``
+    #[pyo3(
+        text_signature = "(self, tjd_ut, body, starname, epheflag, rsmi, geopos, atpress, attemp, horhgt)"
+    )]
+    #[allow(clippy::too_many_arguments)]
+    fn rise_trans_true_hor(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        body: &Body,
+        starname: Option<&str>,
+        epheflag: &CalcFlags,
+        rsmi: &RiseSetFlags,
+        geopos: [f64; 3],
+        atpress: f64,
+        attemp: f64,
+        horhgt: f64,
+    ) -> PyResult<RiseSetResult> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+        let rust_rsmi = swisseph::RiseSetFlags::from_bits_retain(rsmi.0);
+        let owned_star: Option<String> = starname.map(|s| s.to_owned());
+        py.allow_threads(|| {
+            self.inner.rise_trans_true_hor(
+                tjd_ut,
+                rust_body,
+                owned_star.as_deref(),
+                rust_flags,
+                rust_rsmi,
+                geopos,
+                atpress,
+                attemp,
+                horhgt,
+            )
+        })
+        .map(RiseSetResult::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Rise/set/meridian-transit search (fast algorithm when eligible).
+    ///
+    /// Alias: ``swe_rise_trans``
+    #[pyo3(
+        text_signature = "(self, tjd_ut, body, starname, epheflag, rsmi, geopos, atpress, attemp)"
+    )]
+    #[allow(clippy::too_many_arguments)]
+    fn rise_trans(
+        &self,
+        py: Python<'_>,
+        tjd_ut: f64,
+        body: &Body,
+        starname: Option<&str>,
+        epheflag: &CalcFlags,
+        rsmi: &RiseSetFlags,
+        geopos: [f64; 3],
+        atpress: f64,
+        attemp: f64,
+    ) -> PyResult<RiseSetResult> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(epheflag.0);
+        let rust_rsmi = swisseph::RiseSetFlags::from_bits_retain(rsmi.0);
+        let owned_star: Option<String> = starname.map(|s| s.to_owned());
+        py.allow_threads(|| {
+            self.inner.rise_trans(
+                tjd_ut,
+                rust_body,
+                owned_star.as_deref(),
+                rust_flags,
+                rust_rsmi,
+                geopos,
+                atpress,
+                attemp,
+            )
+        })
+        .map(RiseSetResult::from)
+        .map_err(|e| to_pyerr(py, e))
+    }
+
     /// Planetocentric position of body as seen from center.
     ///
     /// Swiss/JPL only (Moshier and body==center both error).
@@ -752,5 +859,6 @@ impl Ephemeris {
 pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<CalcResult>()?;
     m.add_class::<Ephemeris>()?;
+    m.add_class::<RiseSetResult>()?;
     Ok(())
 }

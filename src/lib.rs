@@ -87,6 +87,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     m.add_class::<ephemeris::Ephemeris>()?;
     m.add_class::<ephemeris::CalcResult>()?;
+    m.add_class::<ephemeris::RiseSetResult>()?;
 
     let eclipse_mod = PyModule::new(py, "eclipse")?;
     eclipse::register(&eclipse_mod)?;

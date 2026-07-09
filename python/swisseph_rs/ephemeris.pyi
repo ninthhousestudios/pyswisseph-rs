@@ -11,9 +11,12 @@ from swisseph_rs.eclipse import (
     SolarEclipseGlobal,
     SolarEclipseLocal,
 )
-from swisseph_rs.flags import CalcFlags, EclipseFlags
+from swisseph_rs.flags import CalcFlags, EclipseFlags, RiseSetFlags
 from swisseph_rs.houses import HouseResult
 from swisseph_rs.types import Body, FileData, FileDataKind, HouseSystem
+
+class RiseSetResult:
+    time: float
 
 class CalcResult:
     data: tuple[float, float, float, float, float, float]
@@ -241,6 +244,39 @@ class Ephemeris:
         """Local occultation search.
 
         Alias: ``swe_lun_occult_when_loc``
+        """
+        ...
+    def rise_trans_true_hor(
+        self,
+        tjd_ut: float,
+        body: Body,
+        starname: str | None,
+        epheflag: CalcFlags,
+        rsmi: RiseSetFlags,
+        geopos: tuple[float, float, float],
+        atpress: float,
+        attemp: float,
+        horhgt: float,
+    ) -> RiseSetResult:
+        """Rise/set/meridian-transit search with true-horizon altitude.
+
+        Alias: ``swe_rise_trans_true_hor``
+        """
+        ...
+    def rise_trans(
+        self,
+        tjd_ut: float,
+        body: Body,
+        starname: str | None,
+        epheflag: CalcFlags,
+        rsmi: RiseSetFlags,
+        geopos: tuple[float, float, float],
+        atpress: float,
+        attemp: float,
+    ) -> RiseSetResult:
+        """Rise/set/meridian-transit search (fast algorithm when eligible).
+
+        Alias: ``swe_rise_trans``
         """
         ...
     def get_ayanamsa_ex(self, jd_tt: float, flags: CalcFlags) -> float:
