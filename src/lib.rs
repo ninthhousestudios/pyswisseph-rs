@@ -1,5 +1,6 @@
 use pyo3::prelude::*;
 
+mod ayanamsa;
 mod config;
 mod date;
 mod ephemeris;
@@ -88,6 +89,13 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     m.add_class::<houses::AscMc>()?;
     m.add_class::<houses::HouseResult>()?;
+
+    let ayanamsa_mod = PyModule::new(py, "ayanamsa")?;
+    ayanamsa::register(&ayanamsa_mod)?;
+    m.add_submodule(&ayanamsa_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.ayanamsa", &ayanamsa_mod)?;
 
     Ok(())
 }

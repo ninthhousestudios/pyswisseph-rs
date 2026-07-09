@@ -88,5 +88,28 @@ class Ephemeris:
         Alias: ``swe_gauquelin_sector``
         """
         ...
+    def get_ayanamsa_ex(self, jd_tt: float, flags: CalcFlags) -> float:
+        """Ayanamsa at ``jd_tt`` (TT), degrees. Nutation added unless NONUT.
+
+        Alias: ``swe_get_ayanamsa_ex``
+        """
+        ...
+    def get_ayanamsa_ex_with_config(
+        self, jd_tt: float, flags: CalcFlags, config: EphemerisConfig
+    ) -> float:
+        """Same as :meth:`get_ayanamsa_ex` but with an explicit config override."""
+        ...
+    def get_ayanamsa_ut(self, jd_ut: float, flags: CalcFlags) -> float:
+        """Ayanamsa at ``jd_ut`` (UT1), degrees. Nutation added unless NONUT.
+
+        Alias: ``swe_get_ayanamsa_ex_ut``
+        """
+        ...
+    def get_ayanamsa(self, jd_tt: float) -> float:
+        """Legacy ayanamsa accessor (no nutation) at ``jd_tt`` (TT), degrees.
+
+        Alias: ``swe_get_ayanamsa``
+        """
+        ...
     def file_data(self, kind: FileDataKind, jd: float) -> FileData | None: ...
     def file_data_for_body(self, body: Body, jd: float) -> FileData | None: ...

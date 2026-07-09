@@ -270,6 +270,58 @@ impl Ephemeris {
         .map_err(|e| to_pyerr(py, e))
     }
 
+    // -------------------------------------------------------------------
+    // Ayanamsa
+    // -------------------------------------------------------------------
+
+    /// Ayanamsa (precession-corrected sidereal offset) at ``jd_tt`` (TT), degrees.
+    /// Nutation is added unless ``NONUT`` is set in ``flags``.
+    ///
+    /// Alias: ``swe_get_ayanamsa_ex``
+    #[pyo3(text_signature = "(self, jd_tt, flags)")]
+    fn get_ayanamsa_ex(&self, py: Python<'_>, jd_tt: f64, flags: &CalcFlags) -> PyResult<f64> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.get_ayanamsa_ex(jd_tt, rust_flags))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Same as :meth:`get_ayanamsa_ex` but with an explicit config override.
+    #[pyo3(text_signature = "(self, jd_tt, flags, config)")]
+    fn get_ayanamsa_ex_with_config(
+        &self,
+        py: Python<'_>,
+        jd_tt: f64,
+        flags: &CalcFlags,
+        config: &EphemerisConfig,
+    ) -> PyResult<f64> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        let rust_config: swisseph::config::EphemerisConfig = config.into();
+        py.allow_threads(|| {
+            self.inner
+                .get_ayanamsa_ex_with_config(jd_tt, rust_flags, &rust_config)
+        })
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Ayanamsa at ``jd_ut`` (UT1), degrees. Nutation added unless ``NONUT`` is set.
+    ///
+    /// Alias: ``swe_get_ayanamsa_ex_ut``
+    #[pyo3(text_signature = "(self, jd_ut, flags)")]
+    fn get_ayanamsa_ut(&self, py: Python<'_>, jd_ut: f64, flags: &CalcFlags) -> PyResult<f64> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.get_ayanamsa_ut(jd_ut, rust_flags))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Legacy ayanamsa accessor (no nutation) at ``jd_tt`` (TT), degrees.
+    ///
+    /// Alias: ``swe_get_ayanamsa``
+    #[pyo3(text_signature = "(self, jd_tt)")]
+    fn get_ayanamsa(&self, py: Python<'_>, jd_tt: f64) -> PyResult<f64> {
+        py.allow_threads(|| self.inner.get_ayanamsa(jd_tt))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "Ephemeris(source={})",
