@@ -687,6 +687,150 @@ impl Ephemeris {
         .map_err(|e| to_pyerr(py, e))
     }
 
+    // -------------------------------------------------------------------
+    // Crossings
+    // -------------------------------------------------------------------
+
+    /// Sun longitude crossing (TT).
+    ///
+    /// Alias: ``swe_solcross``
+    #[pyo3(text_signature = "(self, x2cross, jd_et, flags)")]
+    fn solcross(
+        &self,
+        py: Python<'_>,
+        x2cross: f64,
+        jd_et: f64,
+        flags: &CalcFlags,
+    ) -> PyResult<f64> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.solcross(x2cross, jd_et, rust_flags))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Sun longitude crossing (UT).
+    ///
+    /// Alias: ``swe_solcross_ut``
+    #[pyo3(text_signature = "(self, x2cross, jd_ut, flags)")]
+    fn solcross_ut(
+        &self,
+        py: Python<'_>,
+        x2cross: f64,
+        jd_ut: f64,
+        flags: &CalcFlags,
+    ) -> PyResult<f64> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.solcross_ut(x2cross, jd_ut, rust_flags))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Moon longitude crossing (TT).
+    ///
+    /// Alias: ``swe_mooncross``
+    #[pyo3(text_signature = "(self, x2cross, jd_et, flags)")]
+    fn mooncross(
+        &self,
+        py: Python<'_>,
+        x2cross: f64,
+        jd_et: f64,
+        flags: &CalcFlags,
+    ) -> PyResult<f64> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.mooncross(x2cross, jd_et, rust_flags))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Moon longitude crossing (UT).
+    ///
+    /// Alias: ``swe_mooncross_ut``
+    #[pyo3(text_signature = "(self, x2cross, jd_ut, flags)")]
+    fn mooncross_ut(
+        &self,
+        py: Python<'_>,
+        x2cross: f64,
+        jd_ut: f64,
+        flags: &CalcFlags,
+    ) -> PyResult<f64> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.mooncross_ut(x2cross, jd_ut, rust_flags))
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Moon node crossing (TT).
+    ///
+    /// Alias: ``swe_mooncross_node``
+    #[pyo3(text_signature = "(self, jd_et, flags)")]
+    fn mooncross_node(
+        &self,
+        py: Python<'_>,
+        jd_et: f64,
+        flags: &CalcFlags,
+    ) -> PyResult<crate::crossings::MoonCrossing> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.mooncross_node(jd_et, rust_flags))
+            .map(crate::crossings::MoonCrossing::from)
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Moon node crossing (UT).
+    ///
+    /// Alias: ``swe_mooncross_node_ut``
+    #[pyo3(text_signature = "(self, jd_ut, flags)")]
+    fn mooncross_node_ut(
+        &self,
+        py: Python<'_>,
+        jd_ut: f64,
+        flags: &CalcFlags,
+    ) -> PyResult<crate::crossings::MoonCrossing> {
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| self.inner.mooncross_node_ut(jd_ut, rust_flags))
+            .map(crate::crossings::MoonCrossing::from)
+            .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Heliocentric longitude crossing (TT).
+    ///
+    /// Alias: ``swe_helio_cross``
+    #[pyo3(text_signature = "(self, body, x2cross, jd_et, flags, dir)")]
+    fn helio_cross(
+        &self,
+        py: Python<'_>,
+        body: &Body,
+        x2cross: f64,
+        jd_et: f64,
+        flags: &CalcFlags,
+        dir: i32,
+    ) -> PyResult<f64> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| {
+            self.inner
+                .helio_cross(rust_body, x2cross, jd_et, rust_flags, dir)
+        })
+        .map_err(|e| to_pyerr(py, e))
+    }
+
+    /// Heliocentric longitude crossing (UT).
+    ///
+    /// Alias: ``swe_helio_cross_ut``
+    #[pyo3(text_signature = "(self, body, x2cross, jd_ut, flags, dir)")]
+    fn helio_cross_ut(
+        &self,
+        py: Python<'_>,
+        body: &Body,
+        x2cross: f64,
+        jd_ut: f64,
+        flags: &CalcFlags,
+        dir: i32,
+    ) -> PyResult<f64> {
+        let rust_body = body.0;
+        let rust_flags = swisseph::CalcFlags::from_bits_retain(flags.0);
+        py.allow_threads(|| {
+            self.inner
+                .helio_cross_ut(rust_body, x2cross, jd_ut, rust_flags, dir)
+        })
+        .map_err(|e| to_pyerr(py, e))
+    }
+
     /// Planetocentric position of body as seen from center.
     ///
     /// Swiss/JPL only (Moshier and body==center both error).

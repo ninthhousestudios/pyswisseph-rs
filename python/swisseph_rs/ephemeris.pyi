@@ -11,6 +11,7 @@ from swisseph_rs.eclipse import (
     SolarEclipseGlobal,
     SolarEclipseLocal,
 )
+from swisseph_rs.crossings import MoonCrossing
 from swisseph_rs.flags import CalcFlags, EclipseFlags, RiseSetFlags
 from swisseph_rs.houses import HouseResult
 from swisseph_rs.types import Body, FileData, FileDataKind, HouseSystem
@@ -277,6 +278,58 @@ class Ephemeris:
         """Rise/set/meridian-transit search (fast algorithm when eligible).
 
         Alias: ``swe_rise_trans``
+        """
+        ...
+    def solcross(self, x2cross: float, jd_et: float, flags: CalcFlags) -> float:
+        """Sun longitude crossing (TT).
+
+        Alias: ``swe_solcross``
+        """
+        ...
+    def solcross_ut(self, x2cross: float, jd_ut: float, flags: CalcFlags) -> float:
+        """Sun longitude crossing (UT).
+
+        Alias: ``swe_solcross_ut``
+        """
+        ...
+    def mooncross(self, x2cross: float, jd_et: float, flags: CalcFlags) -> float:
+        """Moon longitude crossing (TT).
+
+        Alias: ``swe_mooncross``
+        """
+        ...
+    def mooncross_ut(self, x2cross: float, jd_ut: float, flags: CalcFlags) -> float:
+        """Moon longitude crossing (UT).
+
+        Alias: ``swe_mooncross_ut``
+        """
+        ...
+    def mooncross_node(self, jd_et: float, flags: CalcFlags) -> MoonCrossing:
+        """Moon node crossing (TT).
+
+        Alias: ``swe_mooncross_node``
+        """
+        ...
+    def mooncross_node_ut(self, jd_ut: float, flags: CalcFlags) -> MoonCrossing:
+        """Moon node crossing (UT).
+
+        Alias: ``swe_mooncross_node_ut``
+        """
+        ...
+    def helio_cross(
+        self, body: Body, x2cross: float, jd_et: float, flags: CalcFlags, dir: int
+    ) -> float:
+        """Heliocentric longitude crossing (TT).
+
+        Alias: ``swe_helio_cross``
+        """
+        ...
+    def helio_cross_ut(
+        self, body: Body, x2cross: float, jd_ut: float, flags: CalcFlags, dir: int
+    ) -> float:
+        """Heliocentric longitude crossing (UT).
+
+        Alias: ``swe_helio_cross_ut``
         """
         ...
     def get_ayanamsa_ex(self, jd_tt: float, flags: CalcFlags) -> float:

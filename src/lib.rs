@@ -3,6 +3,7 @@ use pyo3::prelude::*;
 mod ayanamsa;
 mod azalt;
 mod config;
+mod crossings;
 mod date;
 mod eclipse;
 mod ephemeris;
@@ -105,6 +106,15 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<eclipse::LunarEclipseLocal>()?;
     m.add_class::<eclipse::OccultGlobal>()?;
     m.add_class::<eclipse::OccultLocal>()?;
+
+    let crossings_mod = PyModule::new(py, "crossings")?;
+    crossings::register(&crossings_mod)?;
+    m.add_submodule(&crossings_mod)?;
+    py.import("sys")?
+        .getattr("modules")?
+        .set_item("swisseph_rs._native.crossings", &crossings_mod)?;
+
+    m.add_class::<crossings::MoonCrossing>()?;
 
     let houses_mod = PyModule::new(py, "houses")?;
     houses::register(&houses_mod)?;
