@@ -6,6 +6,17 @@ Task-aligned extracts of `../../../swisseph.rs.dart/docs/api-surface.md`
 re-extract the monolith first, then regenerate shards; never hand-edit a
 shard except to record a known gap.
 
+**Upgrade delta 0.1.0 → 0.1.8 (recorded, not re-extracted).** The monolith
+upstream is itself still pinned to `14a1df683525`, and the public surface
+delta across those eight patch releases is a single enum variant, so the
+shards were not regenerated. The one affected shard (`errors.md`) carries an
+inline amendment note. Full delta: `Error::NoConvergence` added; no other
+public item added, removed, or resignatured. Behavioral-only changes (no
+signature impact): the crossing searches gained an iteration cap and can now
+return `NoConvergence` instead of looping; `TryFrom<u8> for HouseSystem`
+accepts lowercase letters; the `.se1` asteroid / planet-moon calc path was
+fixed. Re-extract properly on the next minor bump.
+
 Scope (inherited from the monolith): the crate-root re-exported public API
 plus documented free-function modules. Pipeline-internal `pub mod`s are
 excluded. The monolith's FFI section (swisseph-ffi) is deliberately not

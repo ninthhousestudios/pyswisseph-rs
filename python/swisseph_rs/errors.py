@@ -16,6 +16,7 @@ from swisseph_rs._native.errors import (
     InvalidLeapSecond,
     UnsupportedEphemeris,
     SiderealModeRequiresFixedStars,
+    NoConvergence,
     CError,
     _raise_variant as _raise_variant,
 )
@@ -37,5 +38,6 @@ __all__ = [
     "InvalidLeapSecond",
     "UnsupportedEphemeris",
     "SiderealModeRequiresFixedStars",
+    "NoConvergence",
     "CError",
 ]

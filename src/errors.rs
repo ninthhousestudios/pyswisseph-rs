@@ -25,6 +25,7 @@ create_exception!(
     SiderealModeRequiresFixedStars,
     SwissephError
 );
+create_exception!(swisseph_rs.errors, NoConvergence, SwissephError);
 create_exception!(swisseph_rs.errors, CError, SwissephError);
 
 pub fn to_pyerr(py: Python<'_>, e: swisseph::Error) -> PyErr {
@@ -86,6 +87,7 @@ pub fn to_pyerr(py: Python<'_>, e: swisseph::Error) -> PyErr {
         swisseph::Error::SiderealModeRequiresFixedStars(mode) => {
             raise!(SiderealModeRequiresFixedStars, "mode" => *mode as i32)
         }
+        swisseph::Error::NoConvergence => raise!(NoConvergence),
         swisseph::Error::CError(detail) => raise!(CError, "detail" => detail.as_str()),
     }
 }
@@ -134,6 +136,7 @@ fn _raise_variant(py: Python<'_>, name: &str) -> PyResult<()> {
         "SiderealModeRequiresFixedStars" => {
             swisseph::Error::SiderealModeRequiresFixedStars(SiderealMode::FaganBradley)
         }
+        "NoConvergence" => swisseph::Error::NoConvergence,
         "CError" => swisseph::Error::CError("something went wrong".into()),
         _ => {
             return Err(pyo3::exceptions::PyValueError::new_err(format!(
@@ -174,6 +177,7 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
         "SiderealModeRequiresFixedStars",
         py.get_type::<SiderealModeRequiresFixedStars>(),
     )?;
+    m.add("NoConvergence", py.get_type::<NoConvergence>())?;
     m.add("CError", py.get_type::<CError>())?;
     m.add_function(wrap_pyfunction!(_raise_variant, m)?)?;
     Ok(())

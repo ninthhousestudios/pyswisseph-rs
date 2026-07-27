@@ -13,6 +13,7 @@ __all__ = [
     "InvalidLeapSecond",
     "InvalidSiderealMode",
     "InvalidTime",
+    "NoConvergence",
     "SiderealModeRequiresFixedStars",
     "SwissephError",
     "UnsupportedEphemeris",
@@ -73,6 +74,8 @@ class UnsupportedEphemeris(SwissephError):
 
 class SiderealModeRequiresFixedStars(SwissephError):
     mode: int
+
+class NoConvergence(SwissephError): ...
 
 class CError(SwissephError):
     detail: str

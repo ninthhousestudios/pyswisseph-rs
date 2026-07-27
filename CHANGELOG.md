@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.1 — 2026-07-27
+
+Upgrade to **swisseph-rs 0.1.8**. Additive on the public surface; no breaking
+changes to the Python API.
+
+- New exception `errors.NoConvergence`, mapping the new upstream
+  `Error::NoConvergence`. The crossing searches (`solcross`, `solcross_ut`,
+  `mooncross`, `mooncross_ut`, `mooncross_node`, `mooncross_node_ut`,
+  `helio_cross`, `helio_cross_ut`) now raise it when iterative refinement fails
+  to converge; previously the upstream Newton loop could spin indefinitely on
+  DE441 Moon data at Chebyshev segment boundaries.
+- `HouseSystem(code)` now accepts lowercase ASCII house-system letters as well
+  as uppercase, following the upstream `TryFrom<u8>` widening.
+- `Ephemeris.calc`/`calc_ut` for asteroid and planet-moon bodies under the
+  Swiss (`.se1`) backend are fixed upstream: numbered asteroids above
+  `i16::MAX` no longer parse to negative IDs, main-belt asteroid and
+  planet-moon offset math is now wired into the `.se1` provider, and
+  `get_orbital_elements` normalizes asteroid aliases.
+
 ## 0.1.0 — 2026-07-09
 
 Initial release.

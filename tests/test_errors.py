@@ -17,6 +17,7 @@ from swisseph_rs.errors import (
     InvalidLeapSecond,
     UnsupportedEphemeris,
     SiderealModeRequiresFixedStars,
+    NoConvergence,
     CError,
     _raise_variant,
 )
@@ -97,6 +98,11 @@ VARIANT_SPEC = {
         "cls": SiderealModeRequiresFixedStars,
         "message": "sidereal mode FaganBradley requires the fixed-star subsystem (not yet implemented)",
         "attrs": {"mode": 0},
+    },
+    "NoConvergence": {
+        "cls": NoConvergence,
+        "message": "iterative search failed to converge",
+        "attrs": {},
     },
     "CError": {
         "cls": CError,

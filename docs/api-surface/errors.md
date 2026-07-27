@@ -4,6 +4,9 @@ Extracted from swisseph.rs.dart/docs/api-surface.md @ swisseph-rs rev 14a1df68
 (= crates.io swisseph-rs 0.1.0). Generated shard — do not hand-edit; re-extract
 from the monolith on crate upgrades. Implementing task: pyswisseph-rs/4.
 
+**Amended for swisseph-rs 0.1.8**: `NoConvergence` added below (the only
+public-surface change in 0.1.0 → 0.1.8; see this directory's README).
+
 ## Error (→ lib/src/types/exception.dart, task /23)
 
 `src/error.rs`. `pub enum Error`, `#[derive(Debug)]`, implements `std::fmt::Display` +
@@ -26,6 +29,7 @@ pub enum Error {
     InvalidLeapSecond { year: i32, month: i32, day: i32 },
     UnsupportedEphemeris(EphemerisSource),
     SiderealModeRequiresFixedStars(SiderealMode),
+    NoConvergence, // an iterative search (e.g. a crossing refinement) failed to converge
     CError(String), // catch-all, ported from C's string-buffer error reporting
 }
 ```
