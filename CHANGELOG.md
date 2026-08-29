@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.2 — 2026-08-29
+
+Upgrade to **swisseph-rs 0.2.1**. No breaking changes to the Python API; only
+upstream numerics change.
+
+- `fixstar2_ut` now returns the plausibilized retflag in `flags_used` (upstream
+  0.2.1). Previously it echoed the raw input flags, dropping the resolved
+  ephemeris bit and `NONUT` for sidereal — disagreeing with `calc_ut` for the
+  same input and with C's `swe_fixstar2_ut` retflag. It now matches both
+  (e.g. `SPEED` → `SWIEPH|SPEED`, `SIDEREAL|SPEED` →
+  `SIDEREAL|SPEED|NONUT|SWIEPH`). Positions are unchanged. `fixstar2` (TT) still
+  echoes the raw input, faithful to C's `swe_fixstar2`.
+- House cusps/angles at extreme latitudes are fixed upstream (0.2.0): divergent
+  cusp/angle speeds near the ecliptic–horizon tangency are now capped and an
+  extreme-latitude edge case is corrected.
+
 ## 0.1.1 — 2026-07-27
 
 Upgrade to **swisseph-rs 0.1.8**. Additive on the public surface; no breaking
