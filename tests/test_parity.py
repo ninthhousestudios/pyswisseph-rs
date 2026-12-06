@@ -367,14 +367,27 @@ class TestCrossings:
         rs = eph.mooncross_ut(0.0, 2451545.0, sr.CalcFlags(0))
         assert_close("mooncross 0°", c, rs, EPS_ITERATIVE)
 
-    def test_mooncross_node_ut(self, eph):
-        c = swe.mooncross_node_ut(2451545.0, 0)
-        rs = eph.mooncross_node_ut(2451545.0, sr.CalcFlags(0))
-        # Node crossing convergence differs more than lon/sol crossings;
-        # Rust golden tests pass at 1e-6 against C golden data, but the
-        # C pyswisseph wrapper may accumulate state affecting convergence.
-        assert_close("mooncross_node jd", c[0], rs.jd, 1e-3)
+    def test_mooncross_node(self, eph):
+        c = swe.mooncross_node(2451545.0, 0)
+        rs = eph.mooncross_node(2451545.0, sr.CalcFlags(0))
+        assert_close("mooncross_node jd", c[0], rs.jd, EPS_ITERATIVE)
         assert_close("mooncross_node lon", c[1], rs.longitude, EPS_SPEED)
+
+    def test_mooncross_node_ut(self, eph):
+        # pyswisseph's mooncross_node_ut wrapper (pyswisseph.c:2444, 2.10.3.2)
+        # calls the ET function swe_mooncross_node, so it returns an ET-frame
+        # jd for a UT input. The C library's swe_mooncross_node_ut is correct
+        # and so is ours; they can't be compared through the wrapper. Pin the
+        # wrapper bug so this test fails loudly if pyswisseph fixes it.
+        jd = 2451545.0
+        assert swe.mooncross_node_ut(jd, 0)[0] == swe.mooncross_node(jd, 0)[0]
+        # Verify rs returns a true UT instant using C as the reference: the
+        # Moon's latitude computed by C calc_ut at the rs jd should be ~0.
+        rs = eph.mooncross_node_ut(jd, sr.CalcFlags(0))
+        c_lat = swe.calc_ut(rs.jd, swe.MOON, 0)[0][1]
+        assert_close(
+            "Moon lat at rs node crossing (C calc_ut)", 0.0, c_lat, EPS_ITERATIVE
+        )
 
 
 # ---------------------------------------------------------------------------
