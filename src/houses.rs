@@ -132,7 +132,11 @@ fn houses_armc(
 
 /// Tropical houses via houses_armc, then shift by ayanamsa.
 #[pyfunction]
-#[pyo3(text_signature = "(armc, geolat, eps, hsys, sundec, ayanamsa)")]
+#[pyo3(text_signature = "(armc, geolat, eps, hsys, sundec, ayanamsa, ayanamsa_rate)")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "mirrors swisseph::houses::sidereal_houses_trad"
+)]
 fn sidereal_houses_trad(
     py: Python<'_>,
     armc: f64,
@@ -141,19 +145,29 @@ fn sidereal_houses_trad(
     hsys: &HouseSystem,
     sundec: Option<f64>,
     ayanamsa: f64,
+    ayanamsa_rate: f64,
 ) -> PyResult<HouseResult> {
-    swisseph::houses::sidereal_houses_trad(armc, geolat, eps, hsys.0, sundec, ayanamsa)
-        .map(HouseResult::from)
-        .map_err(|e| to_pyerr(py, e))
+    swisseph::houses::sidereal_houses_trad(
+        armc,
+        geolat,
+        eps,
+        hsys.0,
+        sundec,
+        ayanamsa,
+        ayanamsa_rate,
+    )
+    .map(HouseResult::from)
+    .map_err(|e| to_pyerr(py, e))
 }
 
 /// Sidereal houses projected onto the ecliptic of the ayanamsa epoch.
 #[pyfunction]
-#[pyo3(text_signature = "(tjde, armc, eps, nutlo, lat, hsys, sundec, t0, ayan_t0, models)")]
+#[pyo3(text_signature = "(tjde, nonut, armc, eps, nutlo, lat, hsys, sundec, t0, ayan_t0, models)")]
 #[allow(clippy::too_many_arguments)]
 fn sidereal_houses_ecl_t0(
     py: Python<'_>,
     tjde: f64,
+    nonut: bool,
     armc: f64,
     eps: f64,
     nutlo: [f64; 2],
@@ -167,6 +181,7 @@ fn sidereal_houses_ecl_t0(
     let rust_models: swisseph::types::AstroModels = models.into();
     swisseph::houses::sidereal_houses_ecl_t0(
         tjde,
+        nonut,
         armc,
         eps,
         nutlo,
@@ -183,11 +198,12 @@ fn sidereal_houses_ecl_t0(
 
 /// Sidereal houses projected onto the solar-system invariable plane.
 #[pyfunction]
-#[pyo3(text_signature = "(tjde, armc, eps, nutlo, lat, hsys, sundec, t0, ayan_t0, models)")]
+#[pyo3(text_signature = "(tjde, nonut, armc, eps, nutlo, lat, hsys, sundec, t0, ayan_t0, models)")]
 #[allow(clippy::too_many_arguments)]
 fn sidereal_houses_ssypl(
     py: Python<'_>,
     tjde: f64,
+    nonut: bool,
     armc: f64,
     eps: f64,
     nutlo: [f64; 2],
@@ -201,6 +217,7 @@ fn sidereal_houses_ssypl(
     let rust_models: swisseph::types::AstroModels = models.into();
     swisseph::houses::sidereal_houses_ssypl(
         tjde,
+        nonut,
         armc,
         eps,
         nutlo,

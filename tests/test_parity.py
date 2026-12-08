@@ -40,6 +40,29 @@ EPS_ECLIPSE = 1e-4
 # True Node speed has a known larger divergence in the Rust reimplementation.
 EPS_TRUE_NODE_SPEED = 5e-6
 
+# swisseph-rs >= 0.3.0 ports C 2.10.04, whose Delta T differs from 2.10.03
+# (default model StephensonEtc2020 before 1962, new extrapolation after the
+# table). PyPI pyswisseph is 2.10.03 at most, so against it the cases below are
+# known-divergent; against a 2.10.04 oracle they must pass (strict xfail flips
+# to a failure if an older oracle ever starts agreeing). Building a 2.10.04
+# oracle: docs/parity-oracle.md.
+C_PRE_2_10_04 = tuple(int(x) for x in swe.version.split(".")[:3]) < (2, 10, 4)
+DELTAT_2_10_04 = pytest.mark.xfail(
+    C_PRE_2_10_04,
+    reason=f"C {swe.version} predates the 2.10.04 Delta T changes",
+    strict=True,
+)
+
+
+def _deltat_sensitive(dates: list[tuple[float, str]], labels: set[str]) -> list[object]:
+    """Parametrize `dates`, marking `labels` as Delta-T-version-sensitive."""
+    return [
+        pytest.param(jd, label, marks=DELTAT_2_10_04)
+        if label in labels
+        else (jd, label)
+        for jd, label in dates
+    ]
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -135,7 +158,10 @@ class TestCalcUt:
         for i, comp in enumerate(["lon_spd", "lat_spd", "dist_spd"], start=3):
             assert_close(f"{body_name} {comp}", c[0][i], rs.data[i], spd_eps)
 
-    @pytest.mark.parametrize("jd,label", TEST_DATES)
+    @pytest.mark.parametrize(
+        "jd,label",
+        _deltat_sensitive(TEST_DATES, {"J1900", "J2100", "Gregorian switch"}),
+    )
     @pytest.mark.parametrize(
         "body_c,body_name",
         [(swe.SUN, "SUN"), (swe.MOON, "MOON"), (swe.MARS, "MARS")],
@@ -470,9 +496,8 @@ class TestDate:
 
 
 class TestDeltaT:
-    # Delta-T models diverge between C (Espenak/Meeus) and Rust
-    # (Stephenson et al. 2016) for dates outside the historical table range.
-    # Modern dates agree tightly; historical dates may differ by ~1e-4.
+    # Against a C 2.10.04 oracle every date agrees to well within these
+    # tolerances; see DELTAT_2_10_04 for the 2.10.03 divergences.
     MODERN_DATES: list[tuple[float, str]] = [
         (2451545.0, "J2000"),
         (2440587.5, "Unix epoch"),
@@ -483,15 +508,17 @@ class TestDeltaT:
         (2299161.0, "Gregorian switch"),
     ]
 
-    @pytest.mark.parametrize("jd,label", MODERN_DATES)
+    @pytest.mark.parametrize("jd,label", _deltat_sensitive(MODERN_DATES, {"J2100"}))
     def test_deltat_modern(self, eph, jd: float, label: str):
         c_dt = swe.deltat(jd)
         rs_dt = eph.delta_t(jd)
         assert_close(f"deltat {label}", c_dt, rs_dt, EPS_SPEED)
 
-    @pytest.mark.parametrize("jd,label", HISTORICAL_DATES)
+    @pytest.mark.parametrize(
+        "jd,label", _deltat_sensitive(HISTORICAL_DATES, {"Gregorian switch"})
+    )
     def test_deltat_historical(self, eph, jd: float, label: str):
         c_dt = swe.deltat(jd)
         rs_dt = eph.delta_t(jd)
-        # Different delta-T models for historical dates; wider tolerance.
+        # Historical Delta T is a model fit; wider tolerance.
         assert_close(f"deltat {label}", c_dt, rs_dt, EPS_ECLIPSE)

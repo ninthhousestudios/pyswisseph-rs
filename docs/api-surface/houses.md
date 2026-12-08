@@ -65,17 +65,19 @@ pub fn houses_armc(
 
 pub fn sidereal_houses_trad(
     armc: f64, geolat: f64, eps: f64, hsys: HouseSystem, sundec: Option<f64>, ayanamsa: f64,
+    ayanamsa_rate: f64,
 ) -> Result<HouseResult, Error>;
-// Tropical houses via houses_armc, then every cusp/ascmc entry (except armc) shifted by ayanamsa.
+// Tropical houses via houses_armc, then every cusp/ascmc entry (except armc) shifted by ayanamsa,
+// and every speed by ayanamsa_rate (deg/day; 0.0 = no speed correction).
 
 pub fn sidereal_houses_ecl_t0(
-    tjde: f64, armc: f64, eps: f64, nutlo: [f64; 2], lat: f64, hsys: HouseSystem,
+    tjde: f64, nonut: bool, armc: f64, eps: f64, nutlo: [f64; 2], lat: f64, hsys: HouseSystem,
     sundec: Option<f64>, t0: f64, ayan_t0: f64, models: &AstroModels,
 ) -> Result<HouseResult, Error>;
 // Sidereal houses projected onto the ecliptic of the ayanamsa epoch t0. Port of swehouse.c:318-403.
 
 pub fn sidereal_houses_ssypl(
-    tjde: f64, armc: f64, eps: f64, nutlo: [f64; 2], lat: f64, hsys: HouseSystem,
+    tjde: f64, nonut: bool, armc: f64, eps: f64, nutlo: [f64; 2], lat: f64, hsys: HouseSystem,
     sundec: Option<f64>, t0: f64, ayan_t0: f64, models: &AstroModels,
 ) -> Result<HouseResult, Error>;
 // Sidereal houses projected onto the solar-system invariable plane. Port of swehouse.c:425-532.

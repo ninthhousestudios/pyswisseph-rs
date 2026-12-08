@@ -56,7 +56,7 @@ def test_topo_repr():
 
 def test_astro_models_defaults():
     a = AstroModels()
-    assert a.delta_t == DeltaTModel.STEPHENSON_ETC_2016
+    assert a.delta_t == DeltaTModel.STEPHENSON_ETC_2020
     assert a.prec_longterm == PrecessionModel.VONDRAK_2011
     assert a.prec_shortterm == PrecessionModel.VONDRAK_2011
     assert a.nutation == NutationModel.IAU_2000B
@@ -69,7 +69,7 @@ def test_astro_models_defaults():
 def test_astro_models_override():
     a = AstroModels(nutation=NutationModel.IAU_2000A)
     assert a.nutation == NutationModel.IAU_2000A
-    assert a.delta_t == DeltaTModel.STEPHENSON_ETC_2016
+    assert a.delta_t == DeltaTModel.STEPHENSON_ETC_2020
 
 
 def test_astro_models_frozen():
@@ -101,7 +101,7 @@ def test_config_default_matches_rust():
     assert c.sidereal_t0_is_ut is False
     assert c.topographic is None
     assert isinstance(c.astro_models, AstroModels)
-    assert c.astro_models.delta_t == DeltaTModel.STEPHENSON_ETC_2016
+    assert c.astro_models.delta_t == DeltaTModel.STEPHENSON_ETC_2020
     assert c.tidal_acceleration is None
     assert c.delta_t_userdef is None
     assert c.extra_leap_seconds == []

@@ -8,6 +8,7 @@ __all__ = [
     "FileNotFound",
     "InvalidBody",
     "InvalidCalendarType",
+    "InvalidDeltaTModel",
     "InvalidDate",
     "InvalidHouseSystem",
     "InvalidLeapSecond",
@@ -35,6 +36,9 @@ class InvalidSiderealMode(SwissephError):
     id: int
 
 class InvalidCalendarType(SwissephError):
+    id: int
+
+class InvalidDeltaTModel(SwissephError):
     id: int
 
 class InvalidDate(SwissephError):

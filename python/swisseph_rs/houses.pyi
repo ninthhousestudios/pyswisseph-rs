@@ -55,12 +55,14 @@ def sidereal_houses_trad(
     hsys: HouseSystem,
     sundec: float | None,
     ayanamsa: float,
+    ayanamsa_rate: float,
 ) -> HouseResult:
     """Tropical houses via houses_armc, then shift by ayanamsa."""
     ...
 
 def sidereal_houses_ecl_t0(
     tjde: float,
+    nonut: bool,
     armc: float,
     eps: float,
     nutlo: tuple[float, float],
@@ -76,6 +78,7 @@ def sidereal_houses_ecl_t0(
 
 def sidereal_houses_ssypl(
     tjde: float,
+    nonut: bool,
     armc: float,
     eps: float,
     nutlo: tuple[float, float],

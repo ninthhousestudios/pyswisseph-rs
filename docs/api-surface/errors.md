@@ -13,12 +13,14 @@ public-surface change in 0.1.0 → 0.1.8; see this directory's README).
 `std::error::Error`.
 
 ```rust
+#[non_exhaustive]
 pub enum Error {
     InvalidBody(i32),
     UnsupportedFlags(CalcFlags),
     InvalidHouseSystem(u8),
     InvalidSiderealMode(i32),
     InvalidCalendarType(i32),
+    InvalidDeltaTModel(i32),
     InvalidDate { year: i32, month: i32, day: f64 },
     EphemerisNotAvailable { body: Body, source: EphemerisSource },
     BeyondEphemerisLimits { jd_tt: f64, start: f64, end: f64 },

@@ -417,6 +417,7 @@ impl From<&EphemerisConfig> for swisseph::config::EphemerisConfig {
             astro_models: (&c.astro_models).into(),
             tidal_acceleration: c.tidal_acceleration,
             delta_t_userdef: c.delta_t_userdef,
+            delta_t_table: None,
             extra_leap_seconds: c.extra_leap_seconds.clone(),
             leap_seconds_file: c.leap_seconds_file.clone(),
             asteroid_numbers: c.asteroid_numbers.clone(),

@@ -1,6 +1,6 @@
 [package]
 name = "pyswisseph-rs"
-version = "0.1.2"
+version = "0.2.0"
 edition = "2021"
 license = "AGPL-3.0-or-later"
 description = "Python bindings for the swisseph-rs crate"
@@ -11,7 +11,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 pyo3 = { version = "0.24", features = ["abi3-py311", "extension-module"] }
-swisseph-rs = "0.2.1"
+swisseph-rs = "0.3.0"
 
 # Uncomment for local development against a sibling swisseph-rs checkout.
 # This block is git-ignored; committed builds always pin crates.io versions.

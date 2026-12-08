@@ -7,6 +7,7 @@ from swisseph_rs.errors import (
     InvalidHouseSystem,
     InvalidSiderealMode,
     InvalidCalendarType,
+    InvalidDeltaTModel,
     InvalidDate,
     EphemerisNotAvailable,
     BeyondEphemerisLimits,
@@ -47,6 +48,11 @@ VARIANT_SPEC = {
     "InvalidCalendarType": {
         "cls": InvalidCalendarType,
         "message": "invalid calendar type: 99",
+        "attrs": {"id": 99},
+    },
+    "InvalidDeltaTModel": {
+        "cls": InvalidDeltaTModel,
+        "message": "invalid delta-T model: 99",
         "attrs": {"id": 99},
     },
     "InvalidDate": {

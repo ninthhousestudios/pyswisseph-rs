@@ -67,6 +67,7 @@ REPR_ENUM_CASES = [
     (PrecessionModel, 9, "VONDRAK_2011"),
     (NutationModel, 4, "IAU_2000B"),
     (DeltaTModel, 5, "STEPHENSON_ETC_2016"),
+    (DeltaTModel, 6, "STEPHENSON_ETC_2020"),
     (SiderealTimeModel, 4, "LONGTERM"),
     (BiasModel, 3, "IAU_2006"),
     (JplHorMode, 1, "LONG_AGREEMENT"),

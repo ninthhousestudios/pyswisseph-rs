@@ -1,5 +1,66 @@
 # Changelog
 
+## 0.2.0 — 2026-12-08
+
+Upgrade to **swisseph-rs 0.3.0**, a port of **Swiss Ephemeris C 2.10.04**
+(was 2.10.03). Results now match C 2.10.04: the full parity suite passes
+against a 2.10.04 build of C pyswisseph (see `docs/parity-oracle.md`).
+
+### Breaking
+
+- `houses.sidereal_houses_trad` takes a new trailing positional
+  `ayanamsa_rate` (deg/day). Every cusp/angle speed except ARMC is shifted by
+  it. Pass `0.0` to keep the old behaviour.
+- `houses.sidereal_houses_ecl_t0` / `houses.sidereal_houses_ssypl` take a new
+  `nonut: bool` after `tjde` (the caller's `NONUT` flag, used for the
+  frame-speed samples).
+
+### Added
+
+- `DeltaTModel.STEPHENSON_ETC_2020` (Morrison, Stephenson, Hohenkerk &
+  Zawilski 2020), int value 6.
+- `errors.InvalidDeltaTModel` (attribute `id`).
+- Upstream `Error` and `EphemerisSource` are now non-exhaustive. An error
+  variant added upstream before it gets its own class surfaces as the base
+  `SwissephError`.
+
+### Changed results (C 2.10.04 behaviour)
+
+- **Default Delta T model is now `STEPHENSON_ETC_2020`** (was
+  `STEPHENSON_ETC_2016`). `AstroModels()` / `EphemerisConfig()` defaults
+  change. So does every `*_ut` result before 1962: the Moon moves by up to
+  ~100", and at the Gregorian switch (JD 2299161) Delta T changes by ~19 s.
+  Delta T extrapolation past the table also changed: at J2100 it differs by
+  ~0.3 s, which moves the Moon by ~0.2".
+  Pass `AstroModels(delta_t=DeltaTModel.STEPHENSON_ETC_2016)` for the old
+  pre-1962 curve.
+- Default tidal acceleration is DE441's, and the default JPL file is
+  `de441.eph`.
+- `swe_deltat.txt` / `sedeltat.txt` found in `ephe_path` are read as a
+  user Delta T table.
+- `.se1` file selection and fallback follow C 2.10.04.
+- Duplicate fixed-star names resolve to the first catalogue record.
+- `SplitDegFlags.NAKSHATRA` now takes effect in `math.split_degrees` (it was
+  silently ignored).
+- `.se1` / JPL past the file's coverage fall back to Moshier inside the
+  Moshier window and raise outside it, as C does (no more short
+  extrapolation past `.se1` coverage).
+- `nod_aps` rejects `Body.INTP_APOGEE` / `INTP_PERIGEE` with `InvalidBody`.
+- House cusp speeds: `houses` / `houses_ex` now return zero speeds, as C's
+  `swe_houses` / `swe_houses_ex` do. Read speeds from `houses_ex2`, whose
+  speeds are now analytic (sidereal modes subtract the ayanamsa rate; Whole
+  Sign and 0° Aries cusp speeds are 0; `RADIANS` scales speeds too; the
+  30000 °/day cap is gone). Several house systems have edge-case position
+  fixes (APC near the equator, Sunshine southern charts, Gauquelin fallback,
+  Horizon special points). For the full list, see the swisseph-rs CHANGELOG
+  § 0.3.0.
+
+### Not yet exposed
+
+- `EphemerisConfig.delta_t_table` (a parsed Delta T table) and
+  `math.split_degrees_for_mode` are not yet wrapped. A Python-built config
+  always passes `delta_t_table=None`.
+
 ## 0.1.2 — 2026-08-29
 
 Upgrade to **swisseph-rs 0.2.1**. No breaking changes to the Python API; only

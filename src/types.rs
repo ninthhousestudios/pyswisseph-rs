@@ -201,6 +201,7 @@ repr_enum_pyclass!(DeltaTModel wraps swisseph::types::DeltaTModel {
     STEPHENSON_MORRISON_2004 => StephensonMorrison2004,
     ESPENAK_MEEUS_2006 => EspenakMeeus2006,
     STEPHENSON_ETC_2016 => StephensonEtc2016,
+    STEPHENSON_ETC_2020 => StephensonEtc2020,
 });
 
 repr_enum_pyclass!(SiderealTimeModel wraps swisseph::types::SiderealTimeModel {
@@ -506,6 +507,7 @@ impl std::fmt::Display for EphemerisSource {
             E::Jpl => "JPL",
             E::Swiss => "SWISS",
             E::Moshier => "MOSHIER",
+            _ => "UNKNOWN",
         };
         write!(f, "EphemerisSource.{name}")
     }

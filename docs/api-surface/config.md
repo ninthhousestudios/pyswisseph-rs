@@ -29,6 +29,7 @@ pub struct EphemerisConfig {
     pub astro_models: AstroModels,
     pub tidal_acceleration: Option<f64>,        // None = auto-derive from ephemeris DE number
     pub delta_t_userdef: Option<f64>,           // days; bypasses all Delta T models when Some
+    pub delta_t_table: Option<DeltaTTable>,     // NOT YET EXPOSED in Python (known gap)
     pub extra_leap_seconds: Vec<i32>,
     pub leap_seconds_file: Option<PathBuf>,
     pub asteroid_numbers: Vec<i32>,             // MPC numbers whose .se1 files to open

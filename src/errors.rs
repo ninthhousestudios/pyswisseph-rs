@@ -11,6 +11,7 @@ create_exception!(swisseph_rs.errors, UnsupportedFlags, SwissephError);
 create_exception!(swisseph_rs.errors, InvalidHouseSystem, SwissephError);
 create_exception!(swisseph_rs.errors, InvalidSiderealMode, SwissephError);
 create_exception!(swisseph_rs.errors, InvalidCalendarType, SwissephError);
+create_exception!(swisseph_rs.errors, InvalidDeltaTModel, SwissephError);
 create_exception!(swisseph_rs.errors, InvalidDate, SwissephError);
 create_exception!(swisseph_rs.errors, EphemerisNotAvailable, SwissephError);
 create_exception!(swisseph_rs.errors, BeyondEphemerisLimits, SwissephError);
@@ -53,6 +54,7 @@ pub fn to_pyerr(py: Python<'_>, e: swisseph::Error) -> PyErr {
         }
         swisseph::Error::InvalidSiderealMode(id) => raise!(InvalidSiderealMode, "id" => *id),
         swisseph::Error::InvalidCalendarType(id) => raise!(InvalidCalendarType, "id" => *id),
+        swisseph::Error::InvalidDeltaTModel(id) => raise!(InvalidDeltaTModel, "id" => *id),
         swisseph::Error::InvalidDate { year, month, day } => {
             raise!(InvalidDate, "year" => *year, "month" => *month, "day" => *day)
         }
@@ -89,6 +91,9 @@ pub fn to_pyerr(py: Python<'_>, e: swisseph::Error) -> PyErr {
         }
         swisseph::Error::NoConvergence => raise!(NoConvergence),
         swisseph::Error::CError(detail) => raise!(CError, "detail" => detail.as_str()),
+        // `swisseph::Error` is #[non_exhaustive]: a variant added upstream before
+        // it gets its own exception class surfaces as the base class.
+        _ => raise!(SwissephError),
     }
 }
 
@@ -103,6 +108,7 @@ fn _raise_variant(py: Python<'_>, name: &str) -> PyResult<()> {
         "InvalidHouseSystem" => swisseph::Error::InvalidHouseSystem(b'Z'),
         "InvalidSiderealMode" => swisseph::Error::InvalidSiderealMode(999),
         "InvalidCalendarType" => swisseph::Error::InvalidCalendarType(99),
+        "InvalidDeltaTModel" => swisseph::Error::InvalidDeltaTModel(99),
         "InvalidDate" => swisseph::Error::InvalidDate {
             year: 2000,
             month: 13,
@@ -155,6 +161,7 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("InvalidHouseSystem", py.get_type::<InvalidHouseSystem>())?;
     m.add("InvalidSiderealMode", py.get_type::<InvalidSiderealMode>())?;
     m.add("InvalidCalendarType", py.get_type::<InvalidCalendarType>())?;
+    m.add("InvalidDeltaTModel", py.get_type::<InvalidDeltaTModel>())?;
     m.add("InvalidDate", py.get_type::<InvalidDate>())?;
     m.add(
         "EphemerisNotAvailable",

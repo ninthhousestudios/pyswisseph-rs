@@ -137,6 +137,7 @@ variant except `User` has one, e.g. `Lahiri` → `"Lahiri"`,
 ### `EphemerisSource`
 
 ```rust
+#[non_exhaustive]
 pub enum EphemerisSource { Jpl, Swiss, Moshier }
 ```
 
@@ -178,9 +179,9 @@ pub enum NutationModel {
 #[repr(i32)]
 pub enum DeltaTModel {
     StephensonMorrison1984 = 1, Stephenson1997 = 2, StephensonMorrison2004 = 3,
-    EspenakMeeus2006 = 4, StephensonEtc2016 = 5,
+    EspenakMeeus2006 = 4, StephensonEtc2016 = 5, StephensonEtc2020 = 6,
 }
-// StephensonEtc2016 is the crate default.
+// StephensonEtc2020 is the crate default (since C 2.10.04).
 
 #[repr(i32)]
 pub enum SiderealTimeModel {
@@ -210,7 +211,7 @@ pub struct AstroModels {
     pub sidereal_time: SiderealTimeModel,
 }
 impl Default for AstroModels {
-    // delta_t: StephensonEtc2016, prec_longterm/prec_shortterm: Vondrak2011,
+    // delta_t: StephensonEtc2020, prec_longterm/prec_shortterm: Vondrak2011,
     // nutation: IAU2000B, bias: IAU2006, jplhor_mode: LongAgreement,
     // jplhora_mode: V3, sidereal_time: Longterm
     fn default() -> Self;
