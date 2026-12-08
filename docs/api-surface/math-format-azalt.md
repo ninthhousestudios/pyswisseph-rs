@@ -89,6 +89,9 @@ pub fn cotrans_with_speed(xpo: [f64; 6], eps: f64) -> [f64; 6];
 // equivalent — the crate does not have a function literally named cotrans_sp.
 pub fn split_degrees(ddeg: f64, flags: SplitDegFlags) -> DegreeParts;
 // Port of swe_split_deg.
+pub fn split_degrees_for_mode(ddeg: f64, flags: SplitDegFlags, sidereal_mode: Option<SiderealMode>) -> DegreeParts;
+// 0.3.0 amendment. split_degrees passes None. Only NAKSHATRA reads the mode: TrueSheoran (and
+// User, a reproduced C quirk) shifts the input by 3°20'.
 pub fn poly_eval(coeffs: &[f64], x: f64) -> f64; // Horner's method, coeffs lowest-degree first
 pub fn find_maximum(y00: f64, y11: f64, y2: f64, dx: f64) -> (f64, f64);
 // Parabola-fit extremum through 3 equally-spaced samples. Port of find_maximum (swecl.c).

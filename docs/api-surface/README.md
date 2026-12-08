@@ -17,6 +17,14 @@ return `NoConvergence` instead of looping; `TryFrom<u8> for HouseSystem`
 accepts lowercase letters; the `.se1` asteroid / planet-moon calc path was
 fixed. Re-extract properly on the next minor bump.
 
+**Upgrade delta → 0.3.0 (recorded inline).** The monolith upstream now
+pins 0.3.0 but deliberately omits core-only additions not exposed over FFI.
+Two are mirrored here as inline amendments: `math::split_degrees_for_mode`
+(`math-format-azalt.md`) and `EphemerisConfig.delta_t_table` +
+`deltat::table::DeltaTTable` (`config.md`). New `constants` items
+(`FNAME_DE441`, `DE_NUMBER`, `TIDAL_STEPHENSON_2020`) are not mirrored: the
+`constants` module is a pipeline internal outside the transliteration scope.
+
 Scope (inherited from the monolith): the crate-root re-exported public API
 plus documented free-function modules. Pipeline-internal `pub mod`s are
 excluded. The monolith's FFI section (swisseph-ffi) is deliberately not

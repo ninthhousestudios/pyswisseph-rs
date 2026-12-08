@@ -5,7 +5,7 @@ use pyo3::prelude::*;
 use pyo3::types::PyTuple;
 
 use crate::flags::SplitDegFlags;
-use crate::types::DegreeParts;
+use crate::types::{DegreeParts, SiderealMode};
 
 // ---------------------------------------------------------------------------
 // Normalization / difference / midpoint
@@ -176,6 +176,21 @@ fn split_degrees(ddeg: f64, flags: &SplitDegFlags) -> DegreeParts {
     swisseph::math::split_degrees(ddeg, rust_flags).into()
 }
 
+/// ``split_degrees`` with an explicit sidereal mode (C ``swe_split_deg`` reads
+/// it from global state). Only ``SplitDegFlags.NAKSHATRA`` depends on it: the
+/// Sheoran bit test (``TrueSheoran``, and ``User`` via a C quirk) shifts the
+/// input by 3°20'. ``None`` is C's never-set default.
+#[pyfunction]
+#[pyo3(signature = (ddeg, flags, sidereal_mode))]
+fn split_degrees_for_mode(
+    ddeg: f64,
+    flags: &SplitDegFlags,
+    sidereal_mode: Option<SiderealMode>,
+) -> DegreeParts {
+    let rust_flags = swisseph::flags::SplitDegFlags::from_bits_retain(flags.0);
+    swisseph::math::split_degrees_for_mode(ddeg, rust_flags, sidereal_mode.map(|m| m.0)).into()
+}
+
 // ---------------------------------------------------------------------------
 // Extremum / root finding
 // ---------------------------------------------------------------------------
@@ -241,6 +256,7 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(cotrans, m)?)?;
     m.add_function(wrap_pyfunction!(cotrans_with_speed, m)?)?;
     m.add_function(wrap_pyfunction!(split_degrees, m)?)?;
+    m.add_function(wrap_pyfunction!(split_degrees_for_mode, m)?)?;
     m.add_function(wrap_pyfunction!(find_maximum, m)?)?;
     m.add_function(wrap_pyfunction!(find_zero, m)?)?;
     m.add_function(wrap_pyfunction!(armc_to_mc, m)?)?;

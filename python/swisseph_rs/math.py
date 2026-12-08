@@ -33,6 +33,7 @@ from swisseph_rs._native.math import (
     rotate_x,
     rotate_x_sincos,
     split_degrees,
+    split_degrees_for_mode,
 )
 
 __all__ = [
@@ -69,4 +70,5 @@ __all__ = [
     "rotate_x",
     "rotate_x_sincos",
     "split_degrees",
+    "split_degrees_for_mode",
 ]

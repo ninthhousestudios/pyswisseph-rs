@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from swisseph_rs.flags import SplitDegFlags
-from swisseph_rs.types import DegreeParts
+from swisseph_rs.types import DegreeParts, SiderealMode
 
 __all__ = [
     "OWEN_T0S",
@@ -36,6 +36,7 @@ __all__ = [
     "rotate_x",
     "rotate_x_sincos",
     "split_degrees",
+    "split_degrees_for_mode",
 ]
 
 OWEN_T0S: tuple[float, ...]
@@ -93,6 +94,9 @@ def split_degrees(ddeg: float, flags: SplitDegFlags) -> DegreeParts:
     """
     ...
 
+def split_degrees_for_mode(
+    ddeg: float, flags: SplitDegFlags, sidereal_mode: SiderealMode | None
+) -> DegreeParts: ...
 def find_maximum(
     y00: float, y11: float, y2: float, dx: float
 ) -> tuple[float, float]: ...

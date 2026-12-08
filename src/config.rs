@@ -184,6 +184,62 @@ impl From<&AstroModels> for swisseph::types::AstroModels {
 }
 
 // ---------------------------------------------------------------------------
+// DeltaTTable
+// ---------------------------------------------------------------------------
+
+/// External yearly delta-T table (seconds, index 0 = 1620), parsed from
+/// ``swe_deltat.txt`` / ``sedeltat.txt``. Immutable; cheap to clone (the Rust
+/// side shares the values behind an ``Arc``).
+#[pyclass(frozen, eq)]
+#[derive(Clone, PartialEq)]
+pub struct DeltaTTable(pub swisseph::deltat::table::DeltaTTable);
+
+#[pymethods]
+impl DeltaTTable {
+    /// Load ``swe_deltat.txt`` (else ``sedeltat.txt``) from ``dir``.
+    /// ``None`` when neither file can be read.
+    #[staticmethod]
+    fn load(py: Python<'_>, dir: PathBuf) -> Option<Self> {
+        py.allow_threads(|| swisseph::deltat::table::DeltaTTable::load(&dir))
+            .map(Self)
+    }
+
+    /// Apply a delta-T file's contents over the built-in table (C ``init_dt``).
+    #[staticmethod]
+    fn parse(contents: &[u8]) -> Self {
+        Self(swisseph::deltat::table::DeltaTTable::parse(contents))
+    }
+
+    /// Yearly delta-T values in seconds, index 0 = 1620.
+    fn values(&self) -> Vec<f64> {
+        self.0.values().to_vec()
+    }
+
+    fn __hash__(&self) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        for v in self.0.values() {
+            // Normalise -0.0 so hash agrees with f64 `==` (0.0 == -0.0).
+            let v = if *v == 0.0 { 0.0 } else { *v };
+            v.to_bits().hash(&mut h);
+        }
+        h.finish()
+    }
+
+    fn __repr__(&self) -> String {
+        self.to_string()
+    }
+}
+
+impl std::fmt::Display for DeltaTTable {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let n = self.0.values().len();
+        let end_year = 1620 + n.saturating_sub(1);
+        write!(f, "DeltaTTable(years=1620..={end_year})")
+    }
+}
+
+// ---------------------------------------------------------------------------
 // EphemerisConfig
 // ---------------------------------------------------------------------------
 
@@ -214,6 +270,8 @@ pub struct EphemerisConfig {
     #[pyo3(get)]
     delta_t_userdef: Option<f64>,
     #[pyo3(get)]
+    delta_t_table: Option<DeltaTTable>,
+    #[pyo3(get)]
     extra_leap_seconds: Vec<i32>,
     leap_seconds_file: Option<PathBuf>,
     #[pyo3(get)]
@@ -239,6 +297,7 @@ impl EphemerisConfig {
         astro_models = None,
         tidal_acceleration = None,
         delta_t_userdef = None,
+        delta_t_table = None,
         extra_leap_seconds = Vec::new(),
         leap_seconds_file = None,
         asteroid_numbers = Vec::new(),
@@ -258,6 +317,7 @@ impl EphemerisConfig {
         astro_models: Option<AstroModels>,
         tidal_acceleration: Option<f64>,
         delta_t_userdef: Option<f64>,
+        delta_t_table: Option<DeltaTTable>,
         extra_leap_seconds: Vec<i32>,
         leap_seconds_file: Option<PathBuf>,
         asteroid_numbers: Vec<i32>,
@@ -305,6 +365,7 @@ impl EphemerisConfig {
             astro_models: astro_models.unwrap_or_else(|| AstroModels::from(d.astro_models)),
             tidal_acceleration,
             delta_t_userdef,
+            delta_t_table,
             extra_leap_seconds,
             leap_seconds_file,
             asteroid_numbers,
@@ -353,12 +414,16 @@ impl EphemerisConfig {
             Some(v) => v.to_string(),
             None => "None".into(),
         };
+        let delta_t_table = match &self.delta_t_table {
+            Some(t) => t.to_string(),
+            None => "None".into(),
+        };
         let leap_seconds_file = match &self.leap_seconds_file {
             Some(p) => format!("Path('{}')", p.display()),
             None => "None".into(),
         };
         format!(
-            "EphemerisConfig(ephemeris_source={}, ephe_path={}, jpl_filename={}, sidereal_mode={}, sidereal_t0={}, sidereal_ayan_t0={}, sidereal_bits={}, sidereal_t0_is_ut={}, topographic={}, astro_models={}, tidal_acceleration={}, delta_t_userdef={}, extra_leap_seconds={:?}, leap_seconds_file={}, asteroid_numbers={:?}, planet_moon_numbers={:?})",
+            "EphemerisConfig(ephemeris_source={}, ephe_path={}, jpl_filename={}, sidereal_mode={}, sidereal_t0={}, sidereal_ayan_t0={}, sidereal_bits={}, sidereal_t0_is_ut={}, topographic={}, astro_models={}, tidal_acceleration={}, delta_t_userdef={}, delta_t_table={}, extra_leap_seconds={:?}, leap_seconds_file={}, asteroid_numbers={:?}, planet_moon_numbers={:?})",
             self.ephemeris_source,
             ephe_path,
             jpl_filename,
@@ -371,6 +436,7 @@ impl EphemerisConfig {
             self.astro_models,
             tidal_acceleration,
             delta_t_userdef,
+            delta_t_table,
             self.extra_leap_seconds,
             leap_seconds_file,
             self.asteroid_numbers,
@@ -394,6 +460,7 @@ impl From<swisseph::config::EphemerisConfig> for EphemerisConfig {
             astro_models: AstroModels::from(c.astro_models),
             tidal_acceleration: c.tidal_acceleration,
             delta_t_userdef: c.delta_t_userdef,
+            delta_t_table: c.delta_t_table.map(DeltaTTable),
             extra_leap_seconds: c.extra_leap_seconds,
             leap_seconds_file: c.leap_seconds_file,
             asteroid_numbers: c.asteroid_numbers,
@@ -417,7 +484,7 @@ impl From<&EphemerisConfig> for swisseph::config::EphemerisConfig {
             astro_models: (&c.astro_models).into(),
             tidal_acceleration: c.tidal_acceleration,
             delta_t_userdef: c.delta_t_userdef,
-            delta_t_table: None,
+            delta_t_table: c.delta_t_table.as_ref().map(|t| t.0.clone()),
             extra_leap_seconds: c.extra_leap_seconds.clone(),
             leap_seconds_file: c.leap_seconds_file.clone(),
             asteroid_numbers: c.asteroid_numbers.clone(),
@@ -432,6 +499,7 @@ impl From<&EphemerisConfig> for swisseph::config::EphemerisConfig {
 
 pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<TopoPosition>()?;
+    m.add_class::<DeltaTTable>()?;
     m.add_class::<AstroModels>()?;
     m.add_class::<EphemerisConfig>()?;
     Ok(())

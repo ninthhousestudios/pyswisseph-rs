@@ -16,7 +16,19 @@ from swisseph_rs.types import (
     SiderealTimeModel,
 )
 
-__all__ = ["AstroModels", "EphemerisConfig", "TopoPosition"]
+__all__ = ["AstroModels", "DeltaTTable", "EphemerisConfig", "TopoPosition"]
+
+@final
+class DeltaTTable:
+    """External yearly delta-T table (seconds, index 0 = 1620)."""
+
+    @staticmethod
+    def load(dir: str | os.PathLike[str]) -> DeltaTTable | None: ...
+    @staticmethod
+    def parse(contents: bytes) -> DeltaTTable: ...
+    def values(self) -> list[float]: ...
+    def __eq__(self, other: object, /) -> bool: ...
+    def __hash__(self) -> int: ...
 
 @final
 class TopoPosition:
@@ -68,6 +80,7 @@ class EphemerisConfig:
     astro_models: AstroModels
     tidal_acceleration: float | None
     delta_t_userdef: float | None
+    delta_t_table: DeltaTTable | None
     extra_leap_seconds: list[int]
     leap_seconds_file: pathlib.Path | None
     asteroid_numbers: list[int]
@@ -87,6 +100,7 @@ class EphemerisConfig:
         astro_models: AstroModels | None = ...,
         tidal_acceleration: float | None = ...,
         delta_t_userdef: float | None = ...,
+        delta_t_table: DeltaTTable | None = ...,
         extra_leap_seconds: list[int] = ...,
         leap_seconds_file: str | os.PathLike[str] | None = ...,
         asteroid_numbers: list[int] = ...,

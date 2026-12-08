@@ -3,7 +3,7 @@
 import pytest
 
 from swisseph_rs import SplitDegFlags, math
-from swisseph_rs.types import DegreeParts
+from swisseph_rs.types import DegreeParts, SiderealMode
 
 
 class TestNormalization:
@@ -98,6 +98,29 @@ class TestSplitDegrees:
         parts = math.split_degrees(123.456, SplitDegFlags(8))
         assert parts.degrees == 3  # 123 % 30 = 3
         assert parts.sign == 4  # Leo (0=Ari, 1=Tau, 2=Gem, 3=Can, 4=Leo)
+
+
+class TestSplitDegreesForMode:
+    # Spot values from swisseph-rs 0.3.0: NAKSHATRA splits into 13°20' units;
+    # TrueSheoran shifts the input by 3°20' (10° -> start of nakshatra 1).
+    def test_none_matches_split_degrees(self):
+        f = SplitDegFlags.NAKSHATRA
+        assert repr(math.split_degrees_for_mode(10.0, f, None)) == repr(
+            math.split_degrees(10.0, f)
+        )
+
+    def test_sheoran_shift(self):
+        parts = math.split_degrees_for_mode(
+            10.0, SplitDegFlags.NAKSHATRA, SiderealMode.TRUE_SHEORAN
+        )
+        assert isinstance(parts, DegreeParts)
+        assert (parts.sign, parts.degrees, parts.minutes) == (1, 0, 0)
+
+    def test_non_sheoran_mode_unshifted(self):
+        parts = math.split_degrees_for_mode(
+            10.0, SplitDegFlags.NAKSHATRA, SiderealMode.LAHIRI
+        )
+        assert (parts.sign, parts.degrees) == (0, 10)
 
 
 class TestFindMaximum:
