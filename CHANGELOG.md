@@ -62,12 +62,6 @@ against a 2.10.04 build of C pyswisseph (see `docs/parity-oracle.md`).
   Horizon special points). For the full list, see the swisseph-rs CHANGELOG
   § 0.3.0.
 
-### Not yet exposed
-
-- `EphemerisConfig.delta_t_table` (a parsed Delta T table) and
-  `math.split_degrees_for_mode` are not yet wrapped. A Python-built config
-  always passes `delta_t_table=None`.
-
 ## 0.1.2 — 2026-08-29
 
 Upgrade to **swisseph-rs 0.2.1**. No breaking changes to the Python API; only
