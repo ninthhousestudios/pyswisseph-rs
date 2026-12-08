@@ -20,6 +20,13 @@ against a 2.10.04 build of C pyswisseph (see `docs/parity-oracle.md`).
 - `DeltaTModel.STEPHENSON_ETC_2020` (Morrison, Stephenson, Hohenkerk &
   Zawilski 2020), int value 6.
 - `errors.InvalidDeltaTModel` (attribute `id`).
+- `math.split_degrees_for_mode(ddeg, flags, sidereal_mode)`: `split_degrees`
+  with an explicit sidereal mode (only `NAKSHATRA` reads it; `TRUE_SHEORAN`
+  shifts by 3°20').
+- `config.DeltaTTable` (`load`, `parse`, `values`) and
+  `EphemerisConfig(delta_t_table=...)`. `Ephemeris` fills it from
+  `swe_deltat.txt` / `sedeltat.txt` in `ephe_path` when unset, and
+  `Ephemeris.config().delta_t_table` now reports the loaded table.
 - Upstream `Error` and `EphemerisSource` are now non-exhaustive. An error
   variant added upstream before it gets its own class surfaces as the base
   `SwissephError`.
