@@ -72,14 +72,16 @@ pub fn sidereal_houses_trad(
 
 pub fn sidereal_houses_ecl_t0(
     tjde: f64, nonut: bool, armc: f64, eps: f64, nutlo: [f64; 2], lat: f64, hsys: HouseSystem,
-    sundec: Option<f64>, t0: f64, ayan_t0: f64, models: &AstroModels,
+    sundec: Option<f64>, t0: f64, ayan_t0: f64, models: &AstroModels, se2: Se2Semantics,
 ) -> Result<HouseResult, Error>;
+// 0.4.0: se2 is #[doc(hidden)] — not exposed; the binding passes Se2Semantics::default().
 // Sidereal houses projected onto the ecliptic of the ayanamsa epoch t0. Port of swehouse.c:318-403.
 
 pub fn sidereal_houses_ssypl(
     tjde: f64, nonut: bool, armc: f64, eps: f64, nutlo: [f64; 2], lat: f64, hsys: HouseSystem,
-    sundec: Option<f64>, t0: f64, ayan_t0: f64, models: &AstroModels,
+    sundec: Option<f64>, t0: f64, ayan_t0: f64, models: &AstroModels, se2: Se2Semantics,
 ) -> Result<HouseResult, Error>;
+// 0.4.0: se2 is #[doc(hidden)] — not exposed; the binding passes Se2Semantics::default().
 // Sidereal houses projected onto the solar-system invariable plane. Port of swehouse.c:425-532.
 
 pub fn house_pos(

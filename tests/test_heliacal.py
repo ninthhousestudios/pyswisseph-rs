@@ -27,7 +27,7 @@ def eph():
     return Ephemeris(EphemerisConfig())
 
 
-SWIEPH = CalcFlags(2)
+MOSEPH = CalcFlags(4)
 HELFLAG = HeliacalFlags(0)
 J2000 = 2451545.0
 
@@ -77,7 +77,7 @@ class TestHeliacalUt:
             DOBS_DEFAULT,
             "venus",
             HeliacalEventType.MORNING_FIRST,
-            SWIEPH,
+            MOSEPH,
             HELFLAG,
         )
         assert isinstance(ev, HeliacalEvent)
@@ -93,7 +93,7 @@ class TestHeliacalUt:
             DOBS_DEFAULT,
             "venus",
             HeliacalEventType.MORNING_FIRST,
-            SWIEPH,
+            MOSEPH,
             HELFLAG,
         )
         with pytest.raises(AttributeError):
@@ -107,7 +107,7 @@ class TestHeliacalUt:
             DOBS_DEFAULT,
             "venus",
             HeliacalEventType.MORNING_FIRST,
-            SWIEPH,
+            MOSEPH,
             HELFLAG,
         )
         assert "HeliacalEvent(" in repr(ev)
@@ -126,7 +126,7 @@ class TestVisLimitMag:
             DATM_DEFAULT,
             DOBS_DEFAULT,
             "venus",
-            SWIEPH,
+            MOSEPH,
             HELFLAG,
         )
         assert isinstance(vlm, VisLimitResult)
@@ -142,7 +142,7 @@ class TestVisLimitMag:
             DATM_DEFAULT,
             DOBS_DEFAULT,
             "venus",
-            SWIEPH,
+            MOSEPH,
             HELFLAG,
         )
         with pytest.raises(AttributeError):
@@ -163,7 +163,7 @@ class TestHeliacalPhenoUt:
             DOBS_DEFAULT,
             "venus",
             HeliacalEventType.MORNING_FIRST,
-            SWIEPH,
+            MOSEPH,
             HELFLAG,
         )
         assert isinstance(pheno, HeliacalPheno)
@@ -178,7 +178,7 @@ class TestHeliacalPhenoUt:
             DOBS_DEFAULT,
             "venus",
             HeliacalEventType.MORNING_FIRST,
-            SWIEPH,
+            MOSEPH,
             HELFLAG,
         )
         fields = [
@@ -222,7 +222,7 @@ class TestHeliacalPhenoUt:
             DOBS_DEFAULT,
             "venus",
             HeliacalEventType.MORNING_FIRST,
-            SWIEPH,
+            MOSEPH,
             HELFLAG,
         )
         with pytest.raises(AttributeError):

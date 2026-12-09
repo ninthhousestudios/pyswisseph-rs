@@ -168,6 +168,7 @@ pub enum PrecessionModel {
     IAU1976 = 1, Laskar1986 = 2, WillEpsLask = 3, Williams1994 = 4, Simon1994 = 5,
     IAU2000 = 6, Bretagnon2003 = 7, IAU2006 = 8, Vondrak2011 = 9, Owen1990 = 10,
     Newcomb = 11,
+    VondrakOwen = 12,  // 0.4.0; default prec_longterm/prec_shortterm (Python: VONDRAK_OWEN)
 }
 
 #[repr(i32)]

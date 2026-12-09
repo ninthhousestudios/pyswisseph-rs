@@ -16,7 +16,7 @@ def eph():
     return Ephemeris(EphemerisConfig())
 
 
-SWIEPH = CalcFlags(2)
+MOSEPH = CalcFlags(4)
 JD_J2000 = 2451545.0
 
 
@@ -27,25 +27,25 @@ JD_J2000 = 2451545.0
 
 class TestFixstar2:
     def test_spica_position(self, eph):
-        name, r = eph.fixstar2("Spica", JD_J2000, SWIEPH)
+        name, r = eph.fixstar2("Spica", JD_J2000, MOSEPH)
         assert name == "Spica,alVir"
         assert isinstance(r, CalcResult)
         assert r.data[0] == pytest.approx(203.8361450794, abs=1e-6)
         assert r.data[1] == pytest.approx(-2.0542853423, abs=1e-6)
 
     def test_mula_position(self, eph):
-        name, r = eph.fixstar2("Mula", JD_J2000, SWIEPH)
+        name, r = eph.fixstar2("Mula", JD_J2000, MOSEPH)
         assert name == "Mula,laSco"
         assert r.data[0] == pytest.approx(264.5761030153, abs=1e-6)
 
     def test_case_insensitive(self, eph):
-        _, r1 = eph.fixstar2("Spica", JD_J2000, SWIEPH)
-        _, r2 = eph.fixstar2("spica", JD_J2000, SWIEPH)
+        _, r1 = eph.fixstar2("Spica", JD_J2000, MOSEPH)
+        _, r2 = eph.fixstar2("spica", JD_J2000, MOSEPH)
         assert r1.data[0] == r2.data[0]
 
     def test_unknown_star_raises(self, eph):
         with pytest.raises(Exception, match="star not found"):
-            eph.fixstar2("Nonexistent", JD_J2000, SWIEPH)
+            eph.fixstar2("Nonexistent", JD_J2000, MOSEPH)
 
 
 # ---------------------------------------------------------------------------
@@ -55,13 +55,13 @@ class TestFixstar2:
 
 class TestFixstar2Ut:
     def test_spica_ut(self, eph):
-        name, r = eph.fixstar2_ut("Spica", JD_J2000, SWIEPH)
+        name, r = eph.fixstar2_ut("Spica", JD_J2000, MOSEPH)
         assert name == "Spica,alVir"
         assert r.data[0] == pytest.approx(203.8361451820, abs=1e-6)
 
     def test_tt_and_ut_differ(self, eph):
-        _, rt = eph.fixstar2("Spica", JD_J2000, SWIEPH)
-        _, ru = eph.fixstar2_ut("Spica", JD_J2000, SWIEPH)
+        _, rt = eph.fixstar2("Spica", JD_J2000, MOSEPH)
+        _, ru = eph.fixstar2_ut("Spica", JD_J2000, MOSEPH)
         assert rt.data[0] != ru.data[0]
         assert abs(rt.data[0] - ru.data[0]) < 0.001
 
@@ -74,8 +74,8 @@ class TestFixstar2Ut:
 class TestFixstar2WithConfig:
     def test_matches_default(self, eph):
         cfg = eph.config()
-        _, r1 = eph.fixstar2("Spica", JD_J2000, SWIEPH)
-        _, r2 = eph.fixstar2_with_config("Spica", JD_J2000, SWIEPH, cfg)
+        _, r1 = eph.fixstar2("Spica", JD_J2000, MOSEPH)
+        _, r2 = eph.fixstar2_with_config("Spica", JD_J2000, MOSEPH, cfg)
         assert r1.data[0] == r2.data[0]
 
 

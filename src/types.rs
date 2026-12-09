@@ -185,6 +185,7 @@ repr_enum_pyclass!(PrecessionModel wraps swisseph::types::PrecessionModel {
     VONDRAK_2011 => Vondrak2011,
     OWEN_1990 => Owen1990,
     NEWCOMB => Newcomb,
+    VONDRAK_OWEN => VondrakOwen,
 });
 
 repr_enum_pyclass!(NutationModel wraps swisseph::types::NutationModel {

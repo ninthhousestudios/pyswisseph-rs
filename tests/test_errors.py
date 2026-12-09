@@ -8,6 +8,7 @@ from swisseph_rs.errors import (
     InvalidSiderealMode,
     InvalidCalendarType,
     InvalidDeltaTModel,
+    InvalidPrecessionModel,
     InvalidDate,
     EphemerisNotAvailable,
     BeyondEphemerisLimits,
@@ -53,6 +54,11 @@ VARIANT_SPEC = {
     "InvalidDeltaTModel": {
         "cls": InvalidDeltaTModel,
         "message": "invalid delta-T model: 99",
+        "attrs": {"id": 99},
+    },
+    "InvalidPrecessionModel": {
+        "cls": InvalidPrecessionModel,
+        "message": "invalid precession model: 99",
         "attrs": {"id": 99},
     },
     "InvalidDate": {

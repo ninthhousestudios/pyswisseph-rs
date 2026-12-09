@@ -21,6 +21,7 @@ pub enum Error {
     InvalidSiderealMode(i32),
     InvalidCalendarType(i32),
     InvalidDeltaTModel(i32),
+    InvalidPrecessionModel(i32),  // 0.4.0
     InvalidDate { year: i32, month: i32, day: f64 },
     EphemerisNotAvailable { body: Body, source: EphemerisSource },
     BeyondEphemerisLimits { jd_tt: f64, start: f64, end: f64 },

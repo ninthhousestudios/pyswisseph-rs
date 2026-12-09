@@ -1,5 +1,6 @@
 import pytest
 
+import swisseph_rs
 from swisseph_rs import (
     Body,
     CalcFlags,
@@ -32,6 +33,29 @@ def test_moshier_construction_explicit():
 # ---------------------------------------------------------------------------
 
 
+def test_embedded_ephe_compiled_in():
+    # Every published wheel ships the SE3 built-in ephemeris (pyswisseph-rs/36).
+    assert swisseph_rs.EMBEDDED_EPHE is True
+
+
+@pytest.mark.skipif(not swisseph_rs.EMBEDDED_EPHE, reason="needs embedded-ephe")
+def test_swiss_without_ephe_path_uses_embedded():
+    eph = Ephemeris(EphemerisConfig(ephemeris_source=EphemerisSource.SWISS))
+    r = eph.calc(J2000, Body.SUN, CalcFlags.SWIEPH | CalcFlags.SPEED)
+    assert CalcFlags.SWIEPH in r.flags_used
+    assert abs(r.data[0] - 280.3689) < 1e-3
+
+
+@pytest.mark.skipif(not swisseph_rs.EMBEDDED_EPHE, reason="needs embedded-ephe")
+def test_swiss_embedded_out_of_range_raises():
+    from swisseph_rs.errors import BeyondEphemerisLimits
+
+    eph = Ephemeris(EphemerisConfig(ephemeris_source=EphemerisSource.SWISS))
+    with pytest.raises(BeyondEphemerisLimits):
+        eph.calc(J2000 + 600 * 365.25, Body.SUN, CalcFlags.SWIEPH)  # ~2600 CE
+
+
+@pytest.mark.skipif(swisseph_rs.EMBEDDED_EPHE, reason="slim build only")
 def test_swiss_missing_ephe_path_raises():
     cfg = EphemerisConfig(ephemeris_source=EphemerisSource.SWISS)
     with pytest.raises(Exception):
@@ -278,11 +302,14 @@ def test_calc_equatorial():
     assert abs(r.data[1] - (-23.03248395049781)) < 1e-6
 
 
-def test_calc_flags_used_fallback():
-    """Requesting Swiss on a Moshier ephemeris falls back; flags_used reflects Moshier."""
+def test_calc_swiss_flag_on_moshier_raises():
+    """SE3: no silent fallback. Swiss requested on a Moshier ephemeris (no Swiss
+    files loaded) raises instead of computing with Moshier."""
+    from swisseph_rs.errors import EphemerisNotAvailable
+
     eph = Ephemeris(EphemerisConfig())
-    r = eph.calc(J2000, Body.SUN, CalcFlags.SWIEPH | CalcFlags.SPEED)
-    assert r.flags_used & CalcFlags.MOSEPH
+    with pytest.raises(EphemerisNotAvailable):
+        eph.calc(J2000, Body.SUN, CalcFlags.SWIEPH | CalcFlags.SPEED)
 
 
 def test_calc_returns_six_tuple():
@@ -298,12 +325,21 @@ def test_calc_returns_six_tuple():
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.skipif(swisseph_rs.EMBEDDED_EPHE, reason="embedded .se3 carries Chiron")
 def test_calc_chiron_moshier_raises():
     from swisseph_rs.errors import EphemerisNotAvailable
 
     eph = Ephemeris(EphemerisConfig())
     with pytest.raises(EphemerisNotAvailable):
         eph.calc(J2000, Body.CHIRON, CalcFlags.SPEED)
+
+
+@pytest.mark.skipif(not swisseph_rs.EMBEDDED_EPHE, reason="needs embedded-ephe")
+def test_calc_chiron_from_embedded_on_moshier():
+    # Main asteroids load from the embedded .se3 regardless of source.
+    eph = Ephemeris(EphemerisConfig())
+    r = eph.calc(J2000, Body.CHIRON, CalcFlags.SPEED)
+    assert abs(r.data[0] - 251.6175) < 1e-3
 
 
 # ---------------------------------------------------------------------------

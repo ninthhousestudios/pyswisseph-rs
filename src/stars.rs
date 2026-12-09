@@ -128,7 +128,7 @@ impl From<swisseph::stars::StarCatalog> for StarCatalog {
 #[pyfunction]
 #[pyo3(text_signature = "(input)")]
 fn builtin_star(input: &str) -> Option<Star> {
-    swisseph::stars::builtin_star(input).map(Star::from)
+    swisseph::stars::builtin_star(input, swisseph::config::Se2Semantics::default()).map(Star::from)
 }
 
 #[pyfunction]

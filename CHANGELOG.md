@@ -2,7 +2,9 @@
 
 ## 0.3.0 — Unreleased
 
-Upgrade to **swisseph-rs 0.4.x**, a port of **Swiss Ephemeris SE3**.
+Upgrade to **swisseph-rs 0.4.1**, a port of **Swiss Ephemeris SE3 3.00**
+(3.00.01). Every result change below follows C SE3; the full list, with
+magnitudes and opt-outs, is in the swisseph-rs CHANGELOG § 0.4.0 and § 0.4.1.
 
 ### Breaking
 
@@ -12,7 +14,60 @@ Upgrade to **swisseph-rs 0.4.x**, a port of **Swiss Ephemeris SE3**.
   either keyword now raises `TypeError`. `Ephemeris.leap_seconds()` stays and
   returns the built-in table.
 - Delta T values after 2022 changed (the built-in table now ends in 2027), so
-  `*_ut` results for recent dates shift slightly.
+  `*_ut` results for recent dates shift slightly. A `swe_deltat.txt` entry
+  past 2027 that leaves a gap in the years is ignored (C `init_dt` truncates
+  the table at the first missing year).
+- **No silent fallback to Moshier.** Swiss/JPL requests the loaded files
+  cannot serve raise `errors.EphemerisNotAvailable` or
+  `errors.BeyondEphemerisLimits` instead of computing with Moshier and
+  reporting it only in `flags_used`. This includes `CalcFlags.SWIEPH` passed
+  to a Moshier `Ephemeris`. Retry with `CalcFlags.MOSEPH` on either error to
+  keep the old results (README § "Swiss Ephemeris without installing files").
+- **Default precession is `PrecessionModel.VONDRAK_OWEN`** (SE3 model 12) for
+  `AstroModels().prec_longterm` / `prec_shortterm`. Nothing changes for
+  0–4000 CE; outside it, longitudes move by up to 237" (−12000). Pass
+  `AstroModels(prec_longterm=PrecessionModel.VONDRAK_2011,
+  prec_shortterm=PrecessionModel.VONDRAK_2011)` for the old values.
+- `heliacal_ut` raises at |latitude| ≥ ~65.95°, where the Sun does not rise
+  or set on some days of the year (SE3 3.00.01).
+
+### Added
+
+- **Embedded ephemeris in every wheel.** The SE3 built-in `sepl_12.se3` +
+  `sepl_18.se3` (1200–2400 CE, ~4.6 MB) is compiled in, as in C SE3, so
+  `EphemerisConfig(ephemeris_source=EphemerisSource.SWISS)` works with no
+  `ephe_path` in that range. Files on disk still take precedence for the
+  600-year block they cover. Main asteroids are served from it on any source.
+  New top-level `swisseph_rs.EMBEDDED_EPHE: bool` reports whether it is
+  compiled in (cargo feature `embedded-ephe`, on by default; a
+  `--no-default-features` build omits it).
+- `PrecessionModel.VONDRAK_OWEN` (int value 12).
+- `RiseSetFlags.ASTROLOGICAL_RISING` (= `DISC_CENTER | NO_REFRACTION`, 768).
+- `errors.InvalidPrecessionModel` (attribute `id`).
+- `config.DeltaTTable.load(dir, base=None)` / `parse(contents, base=None)`:
+  the yearly table a delta-T file is applied over (index 0 = 1620). `None`
+  is the built-in SE3 table, so existing calls are unchanged.
+- `.se3` data files are read from `ephe_path` next to `.se1`.
+
+### Changed results (C SE3 3.00 behaviour)
+
+Positions in 0–4000 CE from the planets' ephemeris are unchanged except where
+noted; speeds, eclipses and topocentric results move. Highlights (the
+swisseph-rs CHANGELOG has the complete list):
+
+- Apparent speeds: latitude speeds include the obliquity rate (up to
+  1.1e-5 °/day; Sun at J2000 −5.7e-7 → −6.5e-6 °/day); `SPEED3` speeds and
+  topocentric Moon speeds also change.
+- Solar eclipses and occultations: shadow axis on the WGS84 ellipsoid (central
+  line up to ~45 km), contacts up to 16 s, reduced lunar umbra.
+- Topocentric observer uses apparent sidereal time and the WGS84 ellipsoid
+  (topocentric Moon up to 0.16").
+- Mean node/apogee: DE-number correction tables (0–1000 CE up to ~1e-3°).
+- Horizon houses (`'H'`), rise/set fast-method latitude limits, Saturn
+  magnitude, galactic-centre ayanamsas (34 mas), UTC after the last leap
+  second, `format.cs2degstr` rounding.
+- `HELCTR` positions include solar aberration on Swiss/JPL (~0.01"); add
+  `CalcFlags.NOABERR` for the old result.
 
 ## 0.2.0 — 2026-12-08
 

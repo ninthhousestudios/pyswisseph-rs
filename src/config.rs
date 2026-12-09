@@ -187,6 +187,12 @@ impl From<&AstroModels> for swisseph::types::AstroModels {
 // DeltaTTable
 // ---------------------------------------------------------------------------
 
+/// The base table a delta-T file is applied over: the caller's, else the
+/// built-in SE3 yearly table (what `Ephemeris::new` uses).
+fn base_table(base: Option<&[f64]>) -> &[f64] {
+    base.unwrap_or(&swisseph::deltat::data::DT)
+}
+
 /// External yearly delta-T table (seconds, index 0 = 1620), parsed from
 /// ``swe_deltat.txt`` / ``sedeltat.txt``. Immutable; cheap to clone (the Rust
 /// side shares the values behind an ``Arc``).
@@ -196,18 +202,27 @@ pub struct DeltaTTable(pub swisseph::deltat::table::DeltaTTable);
 
 #[pymethods]
 impl DeltaTTable {
-    /// Load ``swe_deltat.txt`` (else ``sedeltat.txt``) from ``dir``.
+    /// Load ``swe_deltat.txt`` (else ``sedeltat.txt``) from ``dir`` over the
+    /// yearly table ``base`` (index 0 = 1620; ``None`` = the built-in SE3 table).
     /// ``None`` when neither file can be read.
     #[staticmethod]
-    fn load(py: Python<'_>, dir: PathBuf) -> Option<Self> {
-        py.allow_threads(|| swisseph::deltat::table::DeltaTTable::load(&dir))
-            .map(Self)
+    #[pyo3(signature = (dir, base=None))]
+    fn load(py: Python<'_>, dir: PathBuf, base: Option<Vec<f64>>) -> Option<Self> {
+        py.allow_threads(|| {
+            swisseph::deltat::table::DeltaTTable::load(&dir, base_table(base.as_deref()))
+        })
+        .map(Self)
     }
 
-    /// Apply a delta-T file's contents over the built-in table (C ``init_dt``).
+    /// Apply a delta-T file's contents over the yearly table ``base``
+    /// (index 0 = 1620; ``None`` = the built-in SE3 table), as C ``init_dt``.
     #[staticmethod]
-    fn parse(contents: &[u8]) -> Self {
-        Self(swisseph::deltat::table::DeltaTTable::parse(contents))
+    #[pyo3(signature = (contents, base=None))]
+    fn parse(contents: &[u8], base: Option<Vec<f64>>) -> Self {
+        Self(swisseph::deltat::table::DeltaTTable::parse(
+            contents,
+            base_table(base.as_deref()),
+        ))
     }
 
     /// Yearly delta-T values in seconds, index 0 = 1620.
@@ -462,6 +477,9 @@ impl From<&EphemerisConfig> for swisseph::config::EphemerisConfig {
             delta_t_table: c.delta_t_table.as_ref().map(|t| t.0.clone()),
             asteroid_numbers: c.asteroid_numbers.clone(),
             planet_moon_numbers: c.planet_moon_numbers.clone(),
+            // #[doc(hidden)] upstream, no semver guarantee: never exposed to
+            // Python, always the SE3 default.
+            se2_semantics: swisseph::config::Se2Semantics::default(),
         }
     }
 }

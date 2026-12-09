@@ -100,6 +100,7 @@ pub struct RiseSetFlags: u32 {
     const FORCE_SLOW        = 32768;
     // combo:
     const HINDU_RISING = DISC_CENTER | NO_REFRACTION | GEOCTR_NO_ECL_LAT;
+    const ASTROLOGICAL_RISING = DISC_CENTER | NO_REFRACTION;  // 0.4.0 (SE3)
 }
 
 pub struct SplitDegFlags: u32 {

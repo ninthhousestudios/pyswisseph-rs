@@ -12,6 +12,7 @@ __all__ = [
     "InvalidDate",
     "InvalidHouseSystem",
     "InvalidLeapSecond",
+    "InvalidPrecessionModel",
     "InvalidSiderealMode",
     "InvalidTime",
     "NoConvergence",
@@ -39,6 +40,9 @@ class InvalidCalendarType(SwissephError):
     id: int
 
 class InvalidDeltaTModel(SwissephError):
+    id: int
+
+class InvalidPrecessionModel(SwissephError):
     id: int
 
 class InvalidDate(SwissephError):

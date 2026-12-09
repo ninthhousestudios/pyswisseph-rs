@@ -12,6 +12,7 @@ create_exception!(swisseph_rs.errors, InvalidHouseSystem, SwissephError);
 create_exception!(swisseph_rs.errors, InvalidSiderealMode, SwissephError);
 create_exception!(swisseph_rs.errors, InvalidCalendarType, SwissephError);
 create_exception!(swisseph_rs.errors, InvalidDeltaTModel, SwissephError);
+create_exception!(swisseph_rs.errors, InvalidPrecessionModel, SwissephError);
 create_exception!(swisseph_rs.errors, InvalidDate, SwissephError);
 create_exception!(swisseph_rs.errors, EphemerisNotAvailable, SwissephError);
 create_exception!(swisseph_rs.errors, BeyondEphemerisLimits, SwissephError);
@@ -55,6 +56,9 @@ pub fn to_pyerr(py: Python<'_>, e: swisseph::Error) -> PyErr {
         swisseph::Error::InvalidSiderealMode(id) => raise!(InvalidSiderealMode, "id" => *id),
         swisseph::Error::InvalidCalendarType(id) => raise!(InvalidCalendarType, "id" => *id),
         swisseph::Error::InvalidDeltaTModel(id) => raise!(InvalidDeltaTModel, "id" => *id),
+        swisseph::Error::InvalidPrecessionModel(id) => {
+            raise!(InvalidPrecessionModel, "id" => *id)
+        }
         swisseph::Error::InvalidDate { year, month, day } => {
             raise!(InvalidDate, "year" => *year, "month" => *month, "day" => *day)
         }
@@ -109,6 +113,7 @@ fn _raise_variant(py: Python<'_>, name: &str) -> PyResult<()> {
         "InvalidSiderealMode" => swisseph::Error::InvalidSiderealMode(999),
         "InvalidCalendarType" => swisseph::Error::InvalidCalendarType(99),
         "InvalidDeltaTModel" => swisseph::Error::InvalidDeltaTModel(99),
+        "InvalidPrecessionModel" => swisseph::Error::InvalidPrecessionModel(99),
         "InvalidDate" => swisseph::Error::InvalidDate {
             year: 2000,
             month: 13,
@@ -162,6 +167,10 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("InvalidSiderealMode", py.get_type::<InvalidSiderealMode>())?;
     m.add("InvalidCalendarType", py.get_type::<InvalidCalendarType>())?;
     m.add("InvalidDeltaTModel", py.get_type::<InvalidDeltaTModel>())?;
+    m.add(
+        "InvalidPrecessionModel",
+        py.get_type::<InvalidPrecessionModel>(),
+    )?;
     m.add("InvalidDate", py.get_type::<InvalidDate>())?;
     m.add(
         "EphemerisNotAvailable",

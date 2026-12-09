@@ -59,7 +59,9 @@ impl StarCatalog {
     // or traditional name.
 }
 
-pub fn builtin_star(input: &str) -> Option<Star>;
+pub fn builtin_star(input: &str, se2: Se2Semantics) -> Option<Star>;
+// 0.4.0: se2 is #[doc(hidden)] (no semver guarantee) — not exposed; the binding
+// passes Se2Semantics::default() and Python keeps builtin_star(input).
 // Hardcoded fallback records for the 8 ayanamsa reference stars (port of get_builtin_star);
 // checked before catalog search so these resolve without sefstars.txt.
 

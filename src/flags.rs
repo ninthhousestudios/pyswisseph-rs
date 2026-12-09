@@ -127,6 +127,7 @@ bitflag_pyclass!(RiseSetFlags {
     FIXED_DISC_SIZE   = 16384,
     FORCE_SLOW        = 32768,
     HINDU_RISING      = 896,
+    ASTROLOGICAL_RISING = 768,
 });
 
 bitflag_pyclass!(SplitDegFlags {

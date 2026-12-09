@@ -36,6 +36,11 @@ Closed list; adding one requires updating this list and the PRD:
    through `EphemerisConfig` constructor kwargs (`sidereal_mode`,
    `sidereal_t0`, `sidereal_ayan_t0`, `sidereal_bits`,
    `sidereal_t0_is_ut`).
+7. `swisseph_rs.EMBEDDED_EPHE: bool` — top-level build constant with no Rust
+   symbol behind it: it reports whether the `embedded-ephe` cargo feature
+   (the SE3 built-in `sepl_12.se3` + `sepl_18.se3`, 1200–2400 CE) is compiled
+   into the wheel. On in every published wheel (pyswisseph-rs/36); a
+   `--no-default-features` build turns it off.
 
 **Top-level export rule** — `swisseph_rs`'s top-level namespace mirrors the
 crate root `pub use` list exactly. Free functions live only in submodules

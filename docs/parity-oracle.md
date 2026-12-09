@@ -1,5 +1,12 @@
 # Parity oracle
 
+> **Stale since pyswisseph-rs 0.3.0 (swisseph-rs 0.4.x, SE3 3.00).** The oracle
+> below is C 2.10.0x. Against it, positions still pass, but the speed and
+> eclipse cases fail by the documented SE3 changes (latitude speeds up to
+> ~6e-6 °/day, eclipse central line ~0.02°, contacts ~11 s). Rebuilding the
+> oracle from SE3 C sources is tracked in yojana (see pyswisseph-rs/36
+> follow-up). Until then, a parity failure is only meaningful on positions.
+
 The parity suite (`uv run --group parity pytest -m parity`) diffs against C
 `pyswisseph`. swisseph-rs >= 0.3.0 ports C **2.10.04**; PyPI `pyswisseph` is
 2.10.03 at most (2.10.3.2). Against 2.10.03 the Delta-T-sensitive cases are

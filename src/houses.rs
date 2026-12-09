@@ -191,6 +191,9 @@ fn sidereal_houses_ecl_t0(
         t0,
         ayan_t0,
         &rust_models,
+        // 2.10.04 compat switches are #[doc(hidden)] upstream with no semver
+        // guarantee; Python always gets SE3 semantics.
+        swisseph::config::Se2Semantics::default(),
     )
     .map(HouseResult::from)
     .map_err(|e| to_pyerr(py, e))
@@ -227,6 +230,9 @@ fn sidereal_houses_ssypl(
         t0,
         ayan_t0,
         &rust_models,
+        // 2.10.04 compat switches are #[doc(hidden)] upstream with no semver
+        // guarantee; Python always gets SE3 semantics.
+        swisseph::config::Se2Semantics::default(),
     )
     .map(HouseResult::from)
     .map_err(|e| to_pyerr(py, e))

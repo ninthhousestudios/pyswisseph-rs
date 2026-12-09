@@ -16,7 +16,12 @@ def test_namespace_mirrors_crate_root() -> None:
     def extract_types_from_all(text: str) -> set[str]:
         m = re.search(r"__all__\s*=\s*\[(.*?)\]", text, re.DOTALL)
         assert m, "__all__ not found"
-        return {n for n in re.findall(r'"(\w+)"', m.group(1)) if n[0].isupper()}
+        # Types only: ALL_CAPS build constants (EMBEDDED_EPHE) are not types.
+        return {
+            n
+            for n in re.findall(r'"(\w+)"', m.group(1))
+            if n[0].isupper() and not n.isupper()
+        }
 
     py_types = extract_types_from_all(init_py)
     pyi_types = extract_types_from_all(init_pyi)

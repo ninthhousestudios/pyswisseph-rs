@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from swisseph_rs._native import (
+    EMBEDDED_EPHE,
     SwissephError,
     CalcFlags,
     NodApsMethod,
@@ -84,6 +85,7 @@ from swisseph_rs import (
 )
 
 __all__ = [
+    "EMBEDDED_EPHE",
     "SwissephError",
     "CalcFlags",
     "NodApsMethod",

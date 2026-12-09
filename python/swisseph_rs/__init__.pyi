@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 __all__ = [
+    "EMBEDDED_EPHE",
     "SwissephError",
     "CalcFlags",
     "NodApsMethod",
@@ -175,3 +176,6 @@ from swisseph_rs import phenomena as phenomena
 from swisseph_rs import sidereal_time as sidereal_time
 from swisseph_rs import stars as stars
 from swisseph_rs import types as types
+
+EMBEDDED_EPHE: bool
+"""True when the SE3 built-in ephemeris (1200-2400 CE) is compiled in."""

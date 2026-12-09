@@ -4,6 +4,10 @@ Python bindings for the [`swisseph-rs`](https://github.com/ninthhousestudios/swi
 crate — a pure-Rust reimplementation of the
 [Swiss Ephemeris](https://www.astro.com/swisseph/).
 
+**Version correspondence:** pyswisseph-rs 0.3.x binds swisseph-rs 0.4.x, which
+ports Swiss Ephemeris **SE3 3.00** (3.00.01 as of swisseph-rs 0.4.1).
+pyswisseph-rs 0.2.x bound swisseph-rs 0.3.0 (C 2.10.04).
+
 **Why this package?** Every method on `Ephemeris` releases the GIL, so a single
 shared instance can drive a `ThreadPoolExecutor` at full core utilization with
 zero coordination. No global state, no `swe_close()`, no mutex — just pass
@@ -28,10 +32,45 @@ lon, lat, dist, lon_speed, lat_speed, dist_speed = result.data
 print(f"Sun longitude at J2000: {lon:.6f}°")
 ```
 
+## Swiss Ephemeris without installing files (1200–2400 CE)
+
+Every published wheel compiles in the SE3 built-in ephemeris (`sepl_12.se3` +
+`sepl_18.se3`, 1200–2400 CE), as C SE3 does. `swisseph_rs.EMBEDDED_EPHE` is
+`True` when it is present. Swiss accuracy in that range needs no `ephe_path`:
+
+```python
+from swisseph_rs import Ephemeris, EphemerisConfig, EphemerisSource
+
+eph = Ephemeris(EphemerisConfig(ephemeris_source=EphemerisSource.SWISS))
+```
+
+Moshier stays the default source. The embedded data also serves the main
+asteroids (Chiron, Ceres, …), even on a Moshier `Ephemeris`. A date outside
+1200–2400 with no files on disk raises `errors.BeyondEphemerisLimits`.
+
+**No silent fallback (SE3).** A Swiss or JPL request that the loaded files
+cannot serve raises `errors.EphemerisNotAvailable` (no file for that body or
+source, e.g. `CalcFlags.SWIEPH` on a Moshier `Ephemeris`) or
+`errors.BeyondEphemerisLimits` (date outside the files' range). Before SE3 it
+was quietly computed with Moshier. To keep that behaviour, catch both and retry
+with `CalcFlags.MOSEPH`:
+
+```python
+from swisseph_rs import CalcFlags
+from swisseph_rs.errors import BeyondEphemerisLimits, EphemerisNotAvailable
+
+try:
+    r = eph.calc(jd_tt, body, CalcFlags.SWIEPH | CalcFlags.SPEED)
+except (EphemerisNotAvailable, BeyondEphemerisLimits):
+    r = eph.calc(jd_tt, body, CalcFlags.MOSEPH | CalcFlags.SPEED)
+```
+
 ## Using Swiss Ephemeris data files
 
-For sub-arc-second precision, point `EphemerisConfig` at a directory
-containing the Swiss Ephemeris data files:
+Outside 1200–2400 CE, or for files of your own choosing, point
+`EphemerisConfig` at a directory containing the Swiss Ephemeris data files.
+Files on disk take precedence over the embedded data for the 600-year block
+they cover:
 
 ```python
 from swisseph_rs import Ephemeris, EphemerisConfig, EphemerisSource
@@ -42,7 +81,8 @@ eph = Ephemeris(EphemerisConfig(
 ))
 ```
 
-Data files (`sepl*.se1`, `semo*.se1`, `seas*.se1`, etc.) are available from
+Data files (`sepl*.se3` / `sepl*.se1`, `semo*.se1`, `seas*.se1`, etc.;
+a `.se3` is preferred over the `.se1` of the same block) are available from
 [Astrodienst](https://www.astro.com/ftp/swisseph/ephe/). Download the files
 covering your date range and place them in the directory you point `ephe_path`
 to.

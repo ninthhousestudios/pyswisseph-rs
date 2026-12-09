@@ -58,8 +58,8 @@ def test_topo_repr():
 def test_astro_models_defaults():
     a = AstroModels()
     assert a.delta_t == DeltaTModel.STEPHENSON_ETC_2020
-    assert a.prec_longterm == PrecessionModel.VONDRAK_2011
-    assert a.prec_shortterm == PrecessionModel.VONDRAK_2011
+    assert a.prec_longterm == PrecessionModel.VONDRAK_OWEN
+    assert a.prec_shortterm == PrecessionModel.VONDRAK_OWEN
     assert a.nutation == NutationModel.IAU_2000B
     assert a.bias == BiasModel.IAU_2006
     assert a.jplhor_mode == JplHorMode.LONG_AGREEMENT
@@ -226,11 +226,29 @@ _TABLE_START = 1620
 
 
 def test_delta_t_table_parse_overrides_year():
-    t = DeltaTTable.parse(b"# comment\n2030 75.0\n")
+    t = DeltaTTable.parse(b"# comment\n2027 75.0\n")
     values = t.values()
     assert isinstance(values, list)
     assert values[0] == 124.0  # built-in 1620 entry survives
-    assert values[2030 - _TABLE_START] == 75.0
+    assert values[2027 - _TABLE_START] == 75.0
+
+
+def test_delta_t_table_builtin_ends_2027():
+    # SE3 3.00 table: last built-in year is 2027 (swisseph-rs 0.4.0).
+    assert len(DeltaTTable.parse(b"").values()) == 2027 - _TABLE_START + 1
+
+
+def test_delta_t_table_parse_custom_base():
+    t = DeltaTTable.parse(b"1621 5.0\n", [1.0, 2.0, 3.0])
+    assert t.values()[:3] == [1.0, 5.0, 3.0]
+    assert DeltaTTable.parse(b"", None) == DeltaTTable.parse(b"")
+
+
+def test_delta_t_table_load_custom_base(tmp_path: pathlib.Path):
+    (tmp_path / "swe_deltat.txt").write_text("1621 5.0\n")
+    loaded = DeltaTTable.load(tmp_path, [1.0, 2.0, 3.0])
+    assert loaded is not None
+    assert loaded.values()[:3] == [1.0, 5.0, 3.0]
 
 
 def test_delta_t_table_eq_and_hash():
@@ -238,7 +256,7 @@ def test_delta_t_table_eq_and_hash():
     b = DeltaTTable.parse(b"# only a comment\n")
     assert a == b
     assert hash(a) == hash(b)
-    assert a != DeltaTTable.parse(b"2030 75.0\n")
+    assert a != DeltaTTable.parse(b"2027 75.0\n")
 
 
 def test_delta_t_table_frozen():
@@ -249,9 +267,9 @@ def test_delta_t_table_frozen():
 
 def test_delta_t_table_load(tmp_path: pathlib.Path):
     assert DeltaTTable.load(tmp_path) is None
-    (tmp_path / "swe_deltat.txt").write_text("2030 75.0\n")
+    (tmp_path / "swe_deltat.txt").write_text("2027 75.0\n")
     loaded = DeltaTTable.load(tmp_path)
-    assert loaded == DeltaTTable.parse(b"2030 75.0\n")
+    assert loaded == DeltaTTable.parse(b"2027 75.0\n")
 
 
 def test_delta_t_table_repr():
@@ -264,13 +282,13 @@ def test_config_delta_t_table_default_none():
 
 
 def test_config_delta_t_table_round_trips_through_ephemeris():
-    t = DeltaTTable.parse(b"2030 75.0\n")
+    t = DeltaTTable.parse(b"2027 75.0\n")
     cfg = EphemerisConfig(delta_t_table=t)
     assert cfg.delta_t_table == t
     assert Ephemeris(cfg).config().delta_t_table == t
 
 
 def test_ephemeris_fills_delta_t_table_from_ephe_path(tmp_path: pathlib.Path):
-    (tmp_path / "sedeltat.txt").write_text("2030 75.0\n")
+    (tmp_path / "sedeltat.txt").write_text("2027 75.0\n")
     eph = Ephemeris(EphemerisConfig(ephe_path=tmp_path))
-    assert eph.config().delta_t_table == DeltaTTable.parse(b"2030 75.0\n")
+    assert eph.config().delta_t_table == DeltaTTable.parse(b"2027 75.0\n")

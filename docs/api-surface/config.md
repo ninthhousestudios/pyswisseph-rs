@@ -43,8 +43,10 @@ impl Default for EphemerisConfig { fn default() -> Self; } // see field defaults
 pub struct DeltaTTable { /* values: Arc<[f64]> */ }
 // Derives: Debug, Clone, PartialEq.
 impl DeltaTTable {
-    pub fn load(dir: &Path) -> Option<Self>;  // swe_deltat.txt, else sedeltat.txt; None if neither readable
-    pub fn parse(contents: &[u8]) -> Self;    // port of C init_dt over the built-in table
+    pub fn load(dir: &Path, base: &[f64]) -> Option<Self>;  // swe_deltat.txt, else sedeltat.txt; None if neither readable
+    pub fn parse(contents: &[u8], base: &[f64]) -> Self;    // port of C init_dt over `base`
+    // 0.4.0: `base` added. Python: base: Sequence[float] | None = None, where None is
+    // swisseph::deltat::data::DT (the built-in SE3 table, what Ephemeris::new uses).
     pub fn values(&self) -> &[f64];           // seconds, index 0 = 1620
 }
 

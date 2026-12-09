@@ -35,6 +35,9 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         .set_item("swisseph_rs._native.errors", &errors_mod)?;
 
     m.add("SwissephError", py.get_type::<errors::SwissephError>())?;
+    // Build configuration, not a crate symbol (CONTEXT.md deviation 7): whether
+    // the SE3 built-in ephemeris (1200-2400 CE) is compiled into this wheel.
+    m.add("EMBEDDED_EPHE", cfg!(feature = "embedded-ephe"))?;
 
     let flags_mod = PyModule::new(py, "flags")?;
     flags::register(&flags_mod)?;

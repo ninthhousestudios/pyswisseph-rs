@@ -11,7 +11,14 @@ crate-type = ["cdylib"]
 
 [dependencies]
 pyo3 = { version = "0.24", features = ["abi3-py311", "extension-module"] }
-swisseph-rs = "0.3.0"
+swisseph-rs = "0.4.1"
+
+[features]
+# Every published wheel compiles in the SE3 built-in ephemeris (sepl_12.se3 +
+# sepl_18.se3, 1200-2400 CE, ~4.6 MB), as C SE3 does. Build with
+# --no-default-features for a slim wheel; swisseph_rs.EMBEDDED_EPHE reports it.
+default = ["embedded-ephe"]
+embedded-ephe = ["swisseph-rs/embedded-ephe"]
 
 # Uncomment for local development against a sibling swisseph-rs checkout.
 # This block is git-ignored; committed builds always pin crates.io versions.

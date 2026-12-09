@@ -65,6 +65,7 @@ def test_int_enum_repr(cls, value, attr):
 REPR_ENUM_CASES = [
     (PrecessionModel, 1, "IAU_1976"),
     (PrecessionModel, 9, "VONDRAK_2011"),
+    (PrecessionModel, 12, "VONDRAK_OWEN"),
     (NutationModel, 4, "IAU_2000B"),
     (DeltaTModel, 5, "STEPHENSON_ETC_2016"),
     (DeltaTModel, 6, "STEPHENSON_ETC_2020"),
