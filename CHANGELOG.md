@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — Unreleased
+## 0.3.0 — 2026-12-09
 
 Upgrade to **swisseph-rs 0.4.1**, a port of **Swiss Ephemeris SE3 3.00**
 (3.00.01). Every result change below follows C SE3; the full list, with
@@ -8,6 +8,14 @@ magnitudes and opt-outs, is in the swisseph-rs CHANGELOG § 0.4.0 and § 0.4.1.
 
 ### Breaking
 
+- **Default source is the Swiss Ephemeris** on the embedded SE3 data
+  (`EphemerisConfig().ephemeris_source == EphemerisSource.SWISS` whenever
+  `EMBEDDED_EPHE`), matching C SE3, where `SEFLG_MOSEPH` means the Swiss
+  Ephemeris. Results from a default `Ephemeris` change from Moshier to Swiss
+  precision (~1e-5° for planets at J2000), and a date outside 1200–2400 CE
+  with no files on disk now raises `errors.BeyondEphemerisLimits`. Pass
+  `ephemeris_source=EphemerisSource.MOSHIER` for the old behaviour
+  (CONTEXT.md deviation 8).
 - `EphemerisConfig` drops `extra_leap_seconds` and `leap_seconds_file`
   (removed upstream in swisseph-rs 0.4.0): the leap-second table is fixed
   (`date.LEAP_SECONDS`) and SE3 no longer reads `seleapsec.txt`. Passing
