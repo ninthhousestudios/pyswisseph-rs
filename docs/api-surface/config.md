@@ -30,8 +30,7 @@ pub struct EphemerisConfig {
     pub tidal_acceleration: Option<f64>,        // None = auto-derive from ephemeris DE number
     pub delta_t_userdef: Option<f64>,           // days; bypasses all Delta T models when Some
     pub delta_t_table: Option<DeltaTTable>,     // 0.3.0; Ephemeris::new fills it from ephe_path when None
-    pub extra_leap_seconds: Vec<i32>,
-    pub leap_seconds_file: Option<PathBuf>,
+    // 0.4.0: extra_leap_seconds / leap_seconds_file removed (fixed table date::LEAP_SECONDS)
     pub asteroid_numbers: Vec<i32>,             // MPC numbers whose .se1 files to open
     pub planet_moon_numbers: Vec<i32>,          // raw ids 9401-9999 (or 9n99 COB) to open
 }

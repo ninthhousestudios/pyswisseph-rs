@@ -81,8 +81,6 @@ class EphemerisConfig:
     tidal_acceleration: float | None
     delta_t_userdef: float | None
     delta_t_table: DeltaTTable | None
-    extra_leap_seconds: list[int]
-    leap_seconds_file: pathlib.Path | None
     asteroid_numbers: list[int]
     planet_moon_numbers: list[int]
     def __new__(
@@ -101,8 +99,6 @@ class EphemerisConfig:
         tidal_acceleration: float | None = ...,
         delta_t_userdef: float | None = ...,
         delta_t_table: DeltaTTable | None = ...,
-        extra_leap_seconds: list[int] = ...,
-        leap_seconds_file: str | os.PathLike[str] | None = ...,
         asteroid_numbers: list[int] = ...,
         planet_moon_numbers: list[int] = ...,
     ) -> Self: ...

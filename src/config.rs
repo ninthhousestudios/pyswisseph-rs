@@ -272,9 +272,6 @@ pub struct EphemerisConfig {
     #[pyo3(get)]
     delta_t_table: Option<DeltaTTable>,
     #[pyo3(get)]
-    extra_leap_seconds: Vec<i32>,
-    leap_seconds_file: Option<PathBuf>,
-    #[pyo3(get)]
     asteroid_numbers: Vec<i32>,
     #[pyo3(get)]
     planet_moon_numbers: Vec<i32>,
@@ -298,8 +295,6 @@ impl EphemerisConfig {
         tidal_acceleration = None,
         delta_t_userdef = None,
         delta_t_table = None,
-        extra_leap_seconds = Vec::new(),
-        leap_seconds_file = None,
         asteroid_numbers = Vec::new(),
         planet_moon_numbers = Vec::new(),
     ))]
@@ -318,8 +313,6 @@ impl EphemerisConfig {
         tidal_acceleration: Option<f64>,
         delta_t_userdef: Option<f64>,
         delta_t_table: Option<DeltaTTable>,
-        extra_leap_seconds: Vec<i32>,
-        leap_seconds_file: Option<PathBuf>,
         asteroid_numbers: Vec<i32>,
         planet_moon_numbers: Vec<i32>,
     ) -> Self {
@@ -366,8 +359,6 @@ impl EphemerisConfig {
             tidal_acceleration,
             delta_t_userdef,
             delta_t_table,
-            extra_leap_seconds,
-            leap_seconds_file,
             asteroid_numbers,
             planet_moon_numbers,
         }
@@ -376,14 +367,6 @@ impl EphemerisConfig {
     #[getter]
     fn ephe_path<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
         self.ephe_path
-            .as_ref()
-            .map(|p| pathbuf_to_pypath(py, p))
-            .transpose()
-    }
-
-    #[getter]
-    fn leap_seconds_file<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
-        self.leap_seconds_file
             .as_ref()
             .map(|p| pathbuf_to_pypath(py, p))
             .transpose()
@@ -418,12 +401,8 @@ impl EphemerisConfig {
             Some(t) => t.to_string(),
             None => "None".into(),
         };
-        let leap_seconds_file = match &self.leap_seconds_file {
-            Some(p) => format!("Path('{}')", p.display()),
-            None => "None".into(),
-        };
         format!(
-            "EphemerisConfig(ephemeris_source={}, ephe_path={}, jpl_filename={}, sidereal_mode={}, sidereal_t0={}, sidereal_ayan_t0={}, sidereal_bits={}, sidereal_t0_is_ut={}, topographic={}, astro_models={}, tidal_acceleration={}, delta_t_userdef={}, delta_t_table={}, extra_leap_seconds={:?}, leap_seconds_file={}, asteroid_numbers={:?}, planet_moon_numbers={:?})",
+            "EphemerisConfig(ephemeris_source={}, ephe_path={}, jpl_filename={}, sidereal_mode={}, sidereal_t0={}, sidereal_ayan_t0={}, sidereal_bits={}, sidereal_t0_is_ut={}, topographic={}, astro_models={}, tidal_acceleration={}, delta_t_userdef={}, delta_t_table={}, asteroid_numbers={:?}, planet_moon_numbers={:?})",
             self.ephemeris_source,
             ephe_path,
             jpl_filename,
@@ -437,8 +416,6 @@ impl EphemerisConfig {
             tidal_acceleration,
             delta_t_userdef,
             delta_t_table,
-            self.extra_leap_seconds,
-            leap_seconds_file,
             self.asteroid_numbers,
             self.planet_moon_numbers,
         )
@@ -461,8 +438,6 @@ impl From<swisseph::config::EphemerisConfig> for EphemerisConfig {
             tidal_acceleration: c.tidal_acceleration,
             delta_t_userdef: c.delta_t_userdef,
             delta_t_table: c.delta_t_table.map(DeltaTTable),
-            extra_leap_seconds: c.extra_leap_seconds,
-            leap_seconds_file: c.leap_seconds_file,
             asteroid_numbers: c.asteroid_numbers,
             planet_moon_numbers: c.planet_moon_numbers,
         }
@@ -485,8 +460,6 @@ impl From<&EphemerisConfig> for swisseph::config::EphemerisConfig {
             tidal_acceleration: c.tidal_acceleration,
             delta_t_userdef: c.delta_t_userdef,
             delta_t_table: c.delta_t_table.as_ref().map(|t| t.0.clone()),
-            extra_leap_seconds: c.extra_leap_seconds.clone(),
-            leap_seconds_file: c.leap_seconds_file.clone(),
             asteroid_numbers: c.asteroid_numbers.clone(),
             planet_moon_numbers: c.planet_moon_numbers.clone(),
         }

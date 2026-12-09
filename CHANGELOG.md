@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 — Unreleased
+
+Upgrade to **swisseph-rs 0.4.x**, a port of **Swiss Ephemeris SE3**.
+
+### Breaking
+
+- `EphemerisConfig` drops `extra_leap_seconds` and `leap_seconds_file`
+  (removed upstream in swisseph-rs 0.4.0): the leap-second table is fixed
+  (`date.LEAP_SECONDS`) and SE3 no longer reads `seleapsec.txt`. Passing
+  either keyword now raises `TypeError`. `Ephemeris.leap_seconds()` stays and
+  returns the built-in table.
+- Delta T values after 2022 changed (the built-in table now ends in 2027), so
+  `*_ut` results for recent dates shift slightly.
+
 ## 0.2.0 — 2026-12-08
 
 Upgrade to **swisseph-rs 0.3.0**, a port of **Swiss Ephemeris C 2.10.04**

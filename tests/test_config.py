@@ -105,8 +105,6 @@ def test_config_default_matches_rust():
     assert c.astro_models.delta_t == DeltaTModel.STEPHENSON_ETC_2020
     assert c.tidal_acceleration is None
     assert c.delta_t_userdef is None
-    assert c.extra_leap_seconds == []
-    assert c.leap_seconds_file is None
     assert c.asteroid_numbers == []
     assert c.planet_moon_numbers == []
 
@@ -141,10 +139,17 @@ def test_config_ephe_path_pathlike():
     assert c.ephe_path == pathlib.Path("/tmp/ephe")
 
 
-def test_config_leap_seconds_file_path():
-    c = EphemerisConfig(leap_seconds_file="/tmp/leaps.dat")
-    assert isinstance(c.leap_seconds_file, pathlib.Path)
-    assert c.leap_seconds_file == pathlib.Path("/tmp/leaps.dat")
+@pytest.mark.parametrize(
+    "kwarg", [{"extra_leap_seconds": [2024]}, {"leap_seconds_file": "/tmp/leaps.dat"}]
+)
+def test_config_leap_second_fields_removed(kwarg):
+    # The leap-second table is fixed (date.LEAP_SECONDS); SE3 dropped
+    # seleapsec.txt and the config knobs that fed it.
+    with pytest.raises(TypeError):
+        EphemerisConfig(**kwarg)
+    c = EphemerisConfig()
+    assert not hasattr(c, "extra_leap_seconds")
+    assert not hasattr(c, "leap_seconds_file")
 
 
 # ---------------------------------------------------------------------------
@@ -173,8 +178,6 @@ def test_config_custom_fields():
         astro_models=models,
         tidal_acceleration=25.82,
         delta_t_userdef=0.001,
-        extra_leap_seconds=[2024, 2028],
-        leap_seconds_file="/data/leaps.dat",
         asteroid_numbers=[433, 4],
         planet_moon_numbers=[9501],
     )
@@ -192,8 +195,6 @@ def test_config_custom_fields():
     assert c.astro_models.nutation == NutationModel.IAU_1980
     assert c.tidal_acceleration == 25.82
     assert c.delta_t_userdef == 0.001
-    assert c.extra_leap_seconds == [2024, 2028]
-    assert c.leap_seconds_file == pathlib.Path("/data/leaps.dat")
     assert c.asteroid_numbers == [433, 4]
     assert c.planet_moon_numbers == [9501]
 
