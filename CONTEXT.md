@@ -64,8 +64,10 @@ while Rust runs; pure-math free functions do not.
 wrapped function. Tests the binding layer (conversion, defaults, errors),
 never re-derives astronomy — numerical truth is swisseph-rs's golden suite.
 
-**Parity test** — dev-only differential test comparing outputs against the C
-`pyswisseph` package within swisseph-rs's documented golden epsilons.
+**Parity test** — dev-only differential test comparing outputs against C
+Swiss Ephemeris 3 via Astrodienst's `pyswisseph3` package (import
+`swisseph3`) within swisseph-rs's documented golden epsilons
+(`docs/parity-oracle.md`).
 Separate CI job; not part of the default test run.
 
 **Spot value** — a hardcoded expected output (e.g. J2000 Sun longitude)

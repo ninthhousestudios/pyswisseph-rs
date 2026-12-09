@@ -1,33 +1,51 @@
 # Parity oracle
 
-> **Stale since pyswisseph-rs 0.3.0 (swisseph-rs 0.4.x, SE3 3.00).** The oracle
-> below is C 2.10.0x. Against it, positions still pass, but the speed and
-> eclipse cases fail by the documented SE3 changes (latitude speeds up to
-> ~6e-6 °/day, eclipse central line ~0.02°, contacts ~11 s). Rebuilding the
-> oracle from SE3 C sources is tracked in yojana (see pyswisseph-rs/36
-> follow-up). Until then, a parity failure is only meaningful on positions.
-
-The parity suite (`uv run --group parity pytest -m parity`) diffs against C
-`pyswisseph`. swisseph-rs >= 0.3.0 ports C **2.10.04**; PyPI `pyswisseph` is
-2.10.03 at most (2.10.3.2). Against 2.10.03 the Delta-T-sensitive cases are
-strict-xfail (`DELTAT_2_10_04` in `tests/test_parity.py`), and the rest pass.
-
-To check full parity, build a 2.10.04 oracle from the pyswisseph sdist with its
-bundled `libswe/` sources swapped for the tagged C release:
+The parity suite (`tests/test_parity.py`, marker `parity`, deselected by
+default) diffs pyswisseph-rs against **C Swiss Ephemeris 3** through
+Astrodienst's official Python wrapper, PyPI
+[`pyswisseph3`](https://pypi.org/project/pyswisseph3/) (import name
+`swisseph3`, repo `aloistr/pyswisseph3`). It sits in the `parity` dependency
+group:
 
 ```bash
-mkdir -p /tmp/pyswe-src /tmp/swe-2.10.04 /tmp/pyswe-wheel
-# 1. pyswisseph 2.10.3.2 sdist → /tmp/pyswe-src (from PyPI), untar it.
-# 2. Pristine C sources (the local checkout may carry edits / post-tag commits):
-git -C ../swisseph archive v2.10.04 | tar x -C /tmp/swe-2.10.04
-cd /tmp/pyswe-src/pyswisseph-2.10.3.2/libswe
-for f in *.c *.h; do [ -f /tmp/swe-2.10.04/$f ] && cp /tmp/swe-2.10.04/$f $f; done
-# 3. 2.10.04 removed SE_FNAME_DFT2; drop the one glue line that exports it.
-cd .. && sed -i '/"FNAME_DFT2", SE_FNAME_DFT2/d' pyswisseph.c
-uv build --wheel --out-dir /tmp/pyswe-wheel .
-# 4. Overlay it on the dev env (does not touch the lockfile):
-cd <repo> && uv run --with /tmp/pyswe-wheel/pyswisseph-*.whl pytest -q -m parity
+uv run --group parity maturin develop --uv
+uv run --group parity pytest -q -m parity
 ```
 
-`swisseph.version` must print `2.10.04`. Expected result: every parity test
-passes, no xfails.
+Expected result: every parity test passes, no xfails. Tolerances are the
+swisseph-rs golden-testing epsilons listed at the top of the test file.
+
+## Oracle version
+
+`pyswisseph3` 0.1.0 is C **3.00.00**; swisseph-rs 0.4.1 ports **3.00.01**.
+Between the two tags nothing the suite exercises changes (3.00.01 is
+thread-local storage, a precession-matrix cache, built-in-file handling on
+macOS, heliacal latitude limits and fictitious-body heliocentric speeds;
+`git diff v3.00.00 v3.00.01` in the swisseph3 checkout). If the suite grows to
+cover heliacal events or fictitious bodies, wait for a 3.00.01 `pyswisseph3`
+or expect those to differ.
+
+The test module refuses to run against a 2.x oracle (`swe.version` must start
+with `3.`): against C 2.10.x the SE3 changes show up as speed, eclipse and
+Delta T failures that are not bugs.
+
+## Ephemeris source: both sides on the embedded SE3 data
+
+In SE3 `SEFLG_MOSEPH` is an alias for the Swiss Ephemeris; C never runs
+Moshier. With no files on the path it uses the compiled-in `sepl_12.se3` +
+`sepl_18.se3` (1200–2400 CE). swisseph-rs keeps a real Moshier as its default
+source, so the tests build every `Ephemeris` through `_cfg()`, which sets
+`EphemerisSource.SWISS` (and requires `swisseph_rs.EMBEDDED_EPHE`). All test
+dates lie inside 1200–2400; a date outside it would need `sepl*.se1`/`.se3`
+files on both sides.
+
+The C side is reset with `set_ephe_path("")` before each test. A non-empty
+`SE_EPHE_PATH` in the environment overrides that in C (not in Rust), so unset
+it when running the suite.
+
+## Wrapper differences from 2.x pyswisseph
+
+- `houses()` returns 13 cusps (index 0 unused), like the C array, where
+  pyswisseph 2.x returned 12.
+- `mooncross_node_ut()` is correct; pyswisseph 2.10.3.2 called the ET
+  function. The suite now compares it directly.

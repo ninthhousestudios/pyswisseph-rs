@@ -69,6 +69,13 @@ swisseph-rs CHANGELOG has the complete list):
 - `HELCTR` positions include solar aberration on Swiss/JPL (~0.01"); add
   `CalcFlags.NOABERR` for the old result.
 
+### Development
+
+- The parity suite's oracle is now C SE3 via Astrodienst's `pyswisseph3`
+  (PyPI, import `swisseph3`), replacing C pyswisseph 2.10.x. Both sides run on
+  the embedded SE3 ephemeris; all 89 cases pass with no xfails
+  (`docs/parity-oracle.md`).
+
 ## 0.2.0 — 2026-12-08
 
 Upgrade to **swisseph-rs 0.3.0**, a port of **Swiss Ephemeris C 2.10.04**

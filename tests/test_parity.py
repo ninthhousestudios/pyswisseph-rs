@@ -1,7 +1,8 @@
-"""Parity tests: pyswisseph-rs vs C pyswisseph.
+"""Parity tests: pyswisseph-rs vs C Swiss Ephemeris 3 (Astrodienst's pyswisseph3).
 
-Run with: uv run pytest -m parity
-Requires: pyswisseph (C bindings) installed in the parity dependency group.
+Run with: uv run --group parity pytest -m parity
+Requires: pyswisseph3 (import name ``swisseph3``) from the parity dependency
+group. See docs/parity-oracle.md.
 
 Epsilons are imported from the swisseph-rs golden-testing vocabulary,
 not invented here. The golden suite uses:
@@ -20,9 +21,9 @@ import pytest
 pytestmark = pytest.mark.parity
 
 try:
-    import swisseph as swe
+    import swisseph3 as swe
 except ImportError:
-    pytest.skip("C pyswisseph not installed", allow_module_level=True)
+    pytest.skip("C pyswisseph3 not installed", allow_module_level=True)
 
 import swisseph_rs as sr  # noqa: E402
 
@@ -40,28 +41,12 @@ EPS_ECLIPSE = 1e-4
 # True Node speed has a known larger divergence in the Rust reimplementation.
 EPS_TRUE_NODE_SPEED = 5e-6
 
-# swisseph-rs >= 0.3.0 ports C 2.10.04, whose Delta T differs from 2.10.03
-# (default model StephensonEtc2020 before 1962, new extrapolation after the
-# table). PyPI pyswisseph is 2.10.03 at most, so against it the cases below are
-# known-divergent; against a 2.10.04 oracle they must pass (strict xfail flips
-# to a failure if an older oracle ever starts agreeing). Building a 2.10.04
-# oracle: docs/parity-oracle.md.
-C_PRE_2_10_04 = tuple(int(x) for x in swe.version.split(".")[:3]) < (2, 10, 4)
-DELTAT_2_10_04 = pytest.mark.xfail(
-    C_PRE_2_10_04,
-    reason=f"C {swe.version} predates the 2.10.04 Delta T changes",
-    strict=True,
+# swisseph-rs 0.4.x ports C SE3 3.00; a 2.x oracle disagrees on speeds,
+# eclipse geometry and Delta T. Fail fast rather than report those as bugs.
+assert swe.version.startswith("3."), f"parity oracle must be C SE3, got {swe.version}"
+assert sr.EMBEDDED_EPHE, (
+    "parity needs the embedded SE3 ephemeris (cargo feature embedded-ephe)"
 )
-
-
-def _deltat_sensitive(dates: list[tuple[float, str]], labels: set[str]) -> list[object]:
-    """Parametrize `dates`, marking `labels` as Delta-T-version-sensitive."""
-    return [
-        pytest.param(jd, label, marks=DELTAT_2_10_04)
-        if label in labels
-        else (jd, label)
-        for jd, label in dates
-    ]
 
 
 # ---------------------------------------------------------------------------
@@ -126,9 +111,22 @@ HOUSE_SYSTEMS: list[tuple[bytes, str, object]] = [
 # ---------------------------------------------------------------------------
 
 
+def _cfg(sidereal_mode: sr.SiderealMode | None = None) -> sr.EphemerisConfig:
+    """EphemerisConfig on the embedded Swiss Ephemeris, as C SE3 uses."""
+    return sr.EphemerisConfig(
+        ephemeris_source=sr.EphemerisSource.SWISS, sidereal_mode=sidereal_mode
+    )
+
+
 @pytest.fixture(autouse=True)
-def _c_moshier():
-    """Reset C pyswisseph to Moshier backend before each test."""
+def _c_default_ephemeris():
+    """Reset C to its default (built-in SE3 data) before each test.
+
+    In SE3 SEFLG_MOSEPH is an alias for the Swiss Ephemeris, so C never runs
+    Moshier: with no files it uses the compiled-in sepl_12/sepl_18 data. The
+    Rust side must match with EphemerisSource.SWISS (its default is a real
+    Moshier) -- see _cfg. All TEST_DATES lie inside the 1200-2400 range.
+    """
     swe.set_ephe_path("")
     yield
     swe.close()
@@ -136,7 +134,7 @@ def _c_moshier():
 
 @pytest.fixture()
 def eph():
-    return sr.Ephemeris(sr.EphemerisConfig())
+    return sr.Ephemeris(_cfg())
 
 
 # ---------------------------------------------------------------------------
@@ -160,7 +158,7 @@ class TestCalcUt:
 
     @pytest.mark.parametrize(
         "jd,label",
-        _deltat_sensitive(TEST_DATES, {"J1900", "J2100", "Gregorian switch"}),
+        TEST_DATES,
     )
     @pytest.mark.parametrize(
         "body_c,body_name",
@@ -208,7 +206,7 @@ class TestHouses:
 
         for i in range(12):
             assert_close(
-                f"{sys_name} cusp {i + 1}", c[0][i], rs.cusps[i + 1], EPS_POSITION
+                f"{sys_name} cusp {i + 1}", c[0][i + 1], rs.cusps[i + 1], EPS_POSITION
             )
 
         assert_close(f"{sys_name} asc", c[1][0], rs.ascmc.ascendant, EPS_POSITION)
@@ -231,7 +229,7 @@ class TestHouses:
 
         for i in range(12):
             assert_close(
-                f"{label} cusp {i + 1}", c[0][i], rs.cusps[i + 1], EPS_POSITION
+                f"{label} cusp {i + 1}", c[0][i + 1], rs.cusps[i + 1], EPS_POSITION
             )
 
 
@@ -257,7 +255,7 @@ class TestAyanamsa:
         c_flags, c_aya = swe.get_ayanamsa_ex_ut(2451545.0, swe.FLG_SWIEPH)
 
         mode_rs = getattr(sr.SiderealMode, mode_name)
-        cfg = sr.EphemerisConfig(sidereal_mode=mode_rs)
+        cfg = _cfg(sidereal_mode=mode_rs)
         eph = sr.Ephemeris(cfg)
         rs_aya = eph.get_ayanamsa_ut(2451545.0, sr.CalcFlags(0))
 
@@ -268,7 +266,7 @@ class TestAyanamsa:
         swe.set_sid_mode(1)  # Lahiri
         c_flags, c_aya = swe.get_ayanamsa_ex_ut(jd, swe.FLG_SWIEPH)
 
-        cfg = sr.EphemerisConfig(sidereal_mode=sr.SiderealMode.LAHIRI)
+        cfg = _cfg(sidereal_mode=sr.SiderealMode.LAHIRI)
         eph = sr.Ephemeris(cfg)
         rs_aya = eph.get_ayanamsa_ut(jd, sr.CalcFlags(0))
 
@@ -281,7 +279,7 @@ class TestAyanamsa:
         c = swe.calc_ut(2451545.0, swe.SUN, swe.FLG_SIDEREAL | swe.FLG_SPEED)
 
         mode_rs = getattr(sr.SiderealMode, mode_name)
-        cfg = sr.EphemerisConfig(sidereal_mode=mode_rs)
+        cfg = _cfg(sidereal_mode=mode_rs)
         eph = sr.Ephemeris(cfg)
         rs = eph.calc_ut(
             2451545.0,
@@ -400,20 +398,10 @@ class TestCrossings:
         assert_close("mooncross_node lon", c[1], rs.longitude, EPS_SPEED)
 
     def test_mooncross_node_ut(self, eph):
-        # pyswisseph's mooncross_node_ut wrapper (pyswisseph.c:2444, 2.10.3.2)
-        # calls the ET function swe_mooncross_node, so it returns an ET-frame
-        # jd for a UT input. The C library's swe_mooncross_node_ut is correct
-        # and so is ours; they can't be compared through the wrapper. Pin the
-        # wrapper bug so this test fails loudly if pyswisseph fixes it.
-        jd = 2451545.0
-        assert swe.mooncross_node_ut(jd, 0)[0] == swe.mooncross_node(jd, 0)[0]
-        # Verify rs returns a true UT instant using C as the reference: the
-        # Moon's latitude computed by C calc_ut at the rs jd should be ~0.
-        rs = eph.mooncross_node_ut(jd, sr.CalcFlags(0))
-        c_lat = swe.calc_ut(rs.jd, swe.MOON, 0)[0][1]
-        assert_close(
-            "Moon lat at rs node crossing (C calc_ut)", 0.0, c_lat, EPS_ITERATIVE
-        )
+        c = swe.mooncross_node_ut(2451545.0, 0)
+        rs = eph.mooncross_node_ut(2451545.0, sr.CalcFlags(0))
+        assert_close("mooncross_node_ut jd", c[0], rs.jd, EPS_ITERATIVE)
+        assert_close("mooncross_node_ut lon", c[1], rs.longitude, EPS_SPEED)
 
 
 # ---------------------------------------------------------------------------
@@ -496,8 +484,6 @@ class TestDate:
 
 
 class TestDeltaT:
-    # Against a C 2.10.04 oracle every date agrees to well within these
-    # tolerances; see DELTAT_2_10_04 for the 2.10.03 divergences.
     MODERN_DATES: list[tuple[float, str]] = [
         (2451545.0, "J2000"),
         (2440587.5, "Unix epoch"),
@@ -508,15 +494,13 @@ class TestDeltaT:
         (2299161.0, "Gregorian switch"),
     ]
 
-    @pytest.mark.parametrize("jd,label", _deltat_sensitive(MODERN_DATES, {"J2100"}))
+    @pytest.mark.parametrize("jd,label", MODERN_DATES)
     def test_deltat_modern(self, eph, jd: float, label: str):
         c_dt = swe.deltat(jd)
         rs_dt = eph.delta_t(jd)
         assert_close(f"deltat {label}", c_dt, rs_dt, EPS_SPEED)
 
-    @pytest.mark.parametrize(
-        "jd,label", _deltat_sensitive(HISTORICAL_DATES, {"Gregorian switch"})
-    )
+    @pytest.mark.parametrize("jd,label", HISTORICAL_DATES)
     def test_deltat_historical(self, eph, jd: float, label: str):
         c_dt = swe.deltat(jd)
         rs_dt = eph.delta_t(jd)
