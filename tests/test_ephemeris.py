@@ -11,6 +11,10 @@ from swisseph_rs import (
 )
 from swisseph_rs.types import FileDataKind
 
+# Tests of Moshier behaviour (and spot values computed with it) name the
+# source explicitly: the default is SWISS when the embedded ephemeris is in.
+MOSHIER = EphemerisConfig(ephemeris_source=EphemerisSource.MOSHIER)
+
 
 # ---------------------------------------------------------------------------
 # Ephemeris — Moshier construction (no data files)
@@ -18,7 +22,7 @@ from swisseph_rs.types import FileDataKind
 
 
 def test_moshier_construction():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     assert isinstance(eph, Ephemeris)
 
 
@@ -36,6 +40,14 @@ def test_moshier_construction_explicit():
 def test_embedded_ephe_compiled_in():
     # Every published wheel ships the SE3 built-in ephemeris (pyswisseph-rs/36).
     assert swisseph_rs.EMBEDDED_EPHE is True
+
+
+@pytest.mark.skipif(not swisseph_rs.EMBEDDED_EPHE, reason="needs embedded-ephe")
+def test_default_source_uses_embedded_swiss():
+    # Deviation 8: with the built-in ephemeris, the default source is SWISS,
+    # as in C SE3, so a default Ephemeris gives Swiss results.
+    r = Ephemeris(EphemerisConfig()).calc(J2000, Body.SUN, CalcFlags.SPEED)
+    assert CalcFlags.SWIEPH in r.flags_used
 
 
 @pytest.mark.skipif(not swisseph_rs.EMBEDDED_EPHE, reason="needs embedded-ephe")
@@ -81,7 +93,7 @@ def test_config_roundtrip():
     eph = Ephemeris(cfg)
     returned = eph.config()
     assert isinstance(returned, EphemerisConfig)
-    assert returned.ephemeris_source == EphemerisSource.MOSHIER
+    assert returned.ephemeris_source == cfg.ephemeris_source
 
 
 # ---------------------------------------------------------------------------
@@ -90,21 +102,21 @@ def test_config_roundtrip():
 
 
 def test_effective_config_no_override():
-    cfg = EphemerisConfig()
+    cfg = MOSHIER
     eph = Ephemeris(cfg)
     eff = eph.effective_config(CalcFlags(0), cfg)
     assert eff.ephemeris_source == EphemerisSource.MOSHIER
 
 
 def test_effective_config_swiss_falls_back_to_moshier():
-    cfg = EphemerisConfig()
+    cfg = MOSHIER
     eph = Ephemeris(cfg)
     eff = eph.effective_config(CalcFlags.SWIEPH, cfg)
     assert eff.ephemeris_source == EphemerisSource.MOSHIER
 
 
 def test_effective_config_jpl_falls_back_to_moshier():
-    cfg = EphemerisConfig()
+    cfg = MOSHIER
     eph = Ephemeris(cfg)
     eff = eph.effective_config(CalcFlags.JPLEPH, cfg)
     assert eff.ephemeris_source == EphemerisSource.MOSHIER
@@ -195,7 +207,7 @@ def test_file_data_kind_equality():
 
 
 def test_file_data_moshier_returns_none():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     result = eph.file_data(FileDataKind.PLANET, 2451545.0)
     assert result is None
 
@@ -206,7 +218,7 @@ def test_file_data_moshier_returns_none():
 
 
 def test_file_data_for_body_moshier_returns_none():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     result = eph.file_data_for_body(Body.SUN, 2451545.0)
     assert result is None
 
@@ -228,7 +240,7 @@ def test_ephemeris_frozen():
 
 
 def test_ephemeris_repr():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     r = repr(eph)
     assert "Ephemeris" in r
     assert "MOSHIER" in r
@@ -255,7 +267,7 @@ def test_submodule_reexport():
 def test_file_data_kind_from_types_accepted():
     from swisseph_rs.types import FileDataKind as FDK
 
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     result = eph.file_data(FDK.PLANET, 2451545.0)
     assert result is None
 
@@ -268,20 +280,20 @@ J2000 = 2451545.0
 
 
 def test_calc_sun_longitude():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     r = eph.calc(J2000, Body.SUN, CalcFlags.SPEED)
     assert isinstance(r, CalcResult)
     assert abs(r.data[0] - 280.368166558278) < 1e-6
 
 
 def test_calc_moon_longitude():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     r = eph.calc(J2000, Body.MOON, CalcFlags.SPEED)
     assert abs(r.data[0] - 223.3148945942656) < 1e-6
 
 
 def test_calc_mars_no_speed():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     r = eph.calc(J2000, Body.MARS, CalcFlags(0))
     assert abs(r.data[0] - 327.9627402812649) < 1e-6
     assert r.data[3] == 0.0
@@ -290,13 +302,13 @@ def test_calc_mars_no_speed():
 
 
 def test_calc_true_node():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     r = eph.calc(J2000, Body.TRUE_NODE, CalcFlags.SPEED)
     assert abs(r.data[0] - 123.95332911114139) < 1e-6
 
 
 def test_calc_equatorial():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     r = eph.calc(J2000, Body.SUN, CalcFlags.SPEED | CalcFlags.EQUATORIAL)
     assert abs(r.data[0] - 281.2775703742019) < 1e-6
     assert abs(r.data[1] - (-23.03248395049781)) < 1e-6
@@ -307,7 +319,7 @@ def test_calc_swiss_flag_on_moshier_raises():
     files loaded) raises instead of computing with Moshier."""
     from swisseph_rs.errors import EphemerisNotAvailable
 
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     with pytest.raises(EphemerisNotAvailable):
         eph.calc(J2000, Body.SUN, CalcFlags.SWIEPH | CalcFlags.SPEED)
 
@@ -329,7 +341,7 @@ def test_calc_returns_six_tuple():
 def test_calc_chiron_moshier_raises():
     from swisseph_rs.errors import EphemerisNotAvailable
 
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     with pytest.raises(EphemerisNotAvailable):
         eph.calc(J2000, Body.CHIRON, CalcFlags.SPEED)
 
@@ -337,7 +349,7 @@ def test_calc_chiron_moshier_raises():
 @pytest.mark.skipif(not swisseph_rs.EMBEDDED_EPHE, reason="needs embedded-ephe")
 def test_calc_chiron_from_embedded_on_moshier():
     # Main asteroids load from the embedded .se3 regardless of source.
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     r = eph.calc(J2000, Body.CHIRON, CalcFlags.SPEED)
     assert abs(r.data[0] - 251.6175) < 1e-3
 
@@ -348,7 +360,7 @@ def test_calc_chiron_from_embedded_on_moshier():
 
 
 def test_calc_ut_sun():
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     r = eph.calc_ut(J2000, Body.SUN, CalcFlags.SPEED)
     assert isinstance(r, CalcResult)
     assert abs(r.data[0] - 280.36891967534336) < 1e-6
@@ -403,7 +415,7 @@ def test_calc_ut_with_config_matches_calc_ut():
 def test_calc_pctr_moshier_raises():
     from swisseph_rs.errors import CError
 
-    eph = Ephemeris(EphemerisConfig())
+    eph = Ephemeris(MOSHIER)
     with pytest.raises(CError):
         eph.calc_pctr(J2000, Body.MOON, Body.SUN, CalcFlags.SPEED)
 

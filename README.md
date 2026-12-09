@@ -17,36 +17,39 @@ the same object to every thread.
 pip install pyswisseph-rs     # or: uv add pyswisseph-rs
 ```
 
-## Quickstart (zero files, Moshier ephemeris)
+## Quickstart (zero files)
 
-The built-in Moshier analytical ephemeris covers all planets for any date
-without ephemeris files. Accuracy is ~1 arc-second for modern dates.
+Every published wheel compiles in the SE3 built-in ephemeris (`sepl_12.se3` +
+`sepl_18.se3`, 1200–2400 CE), as C SE3 does, and the default source is the
+Swiss Ephemeris on that data. Full Swiss accuracy in that range needs no
+files and no `ephe_path`:
 
 ```python
 from swisseph_rs import Body, CalcFlags, Ephemeris, EphemerisConfig
 
-eph = Ephemeris(EphemerisConfig())   # Moshier by default, no files needed
+eph = Ephemeris(EphemerisConfig())   # Swiss, built-in data, no files needed
 result = eph.calc_ut(2451545.0, Body.SUN, CalcFlags.SPEED)
 
 lon, lat, dist, lon_speed, lat_speed, dist_speed = result.data
 print(f"Sun longitude at J2000: {lon:.6f}°")
 ```
 
-## Swiss Ephemeris without installing files (1200–2400 CE)
+`swisseph_rs.EMBEDDED_EPHE` is `True` when the built-in data is present; a
+`--no-default-features` source build leaves it out and defaults to Moshier.
+The built-in data also serves the main asteroids (Chiron, Ceres, …).
 
-Every published wheel compiles in the SE3 built-in ephemeris (`sepl_12.se3` +
-`sepl_18.se3`, 1200–2400 CE), as C SE3 does. `swisseph_rs.EMBEDDED_EPHE` is
-`True` when it is present. Swiss accuracy in that range needs no `ephe_path`:
+## Dates outside 1200–2400 CE
+
+With the default source and no files on disk, a date outside 1200–2400 raises
+`errors.BeyondEphemerisLimits`. Either install Swiss Ephemeris files (next
+section) or use the Moshier analytical ephemeris, which covers all planets for
+any date without files (~1 arc-second for modern dates):
 
 ```python
 from swisseph_rs import Ephemeris, EphemerisConfig, EphemerisSource
 
-eph = Ephemeris(EphemerisConfig(ephemeris_source=EphemerisSource.SWISS))
+eph = Ephemeris(EphemerisConfig(ephemeris_source=EphemerisSource.MOSHIER))
 ```
-
-Moshier stays the default source. The embedded data also serves the main
-asteroids (Chiron, Ceres, …), even on a Moshier `Ephemeris`. A date outside
-1200–2400 with no files on disk raises `errors.BeyondEphemerisLimits`.
 
 **No silent fallback (SE3).** A Swiss or JPL request that the loaded files
 cannot serve raises `errors.EphemerisNotAvailable` (no file for that body or

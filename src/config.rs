@@ -258,6 +258,19 @@ impl std::fmt::Display for DeltaTTable {
 // EphemerisConfig
 // ---------------------------------------------------------------------------
 
+/// Default `ephemeris_source` (CONTEXT.md deviation 8).
+///
+/// With the SE3 built-in ephemeris compiled in, default to Swiss, as C SE3
+/// does (it treats SEFLG_MOSEPH as the Swiss Ephemeris and reads the built-in
+/// data when no files are found). Without it, keep the crate default.
+fn default_source(d: &swisseph::config::EphemerisConfig) -> EphemerisSource {
+    if cfg!(feature = "embedded-ephe") {
+        EphemerisSource(swisseph::types::EphemerisSource::Swiss)
+    } else {
+        EphemerisSource(d.ephemeris_source)
+    }
+}
+
 #[pyclass(frozen)]
 #[derive(Clone)]
 pub struct EphemerisConfig {
@@ -361,7 +374,7 @@ impl EphemerisConfig {
         };
 
         Self {
-            ephemeris_source: ephemeris_source.unwrap_or(EphemerisSource(d.ephemeris_source)),
+            ephemeris_source: ephemeris_source.unwrap_or_else(|| default_source(&d)),
             ephe_path,
             jpl_filename,
             sidereal_mode,

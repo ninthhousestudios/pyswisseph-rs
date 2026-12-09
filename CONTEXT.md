@@ -41,6 +41,12 @@ Closed list; adding one requires updating this list and the PRD:
    (the SE3 built-in `sepl_12.se3` + `sepl_18.se3`, 1200–2400 CE) is compiled
    into the wheel. On in every published wheel (pyswisseph-rs/36); a
    `--no-default-features` build turns it off.
+8. `EphemerisConfig()` defaults `ephemeris_source` to `SWISS` when
+   `EMBEDDED_EPHE` is true (Rust `Default` is `Moshier`). Follows C SE3, where
+   `SEFLG_MOSEPH` aliases the Swiss Ephemeris and the built-in data serves it
+   with no files; a Moshier default would silently give lower-precision
+   results than the C library being transliterated. Without the embedded data
+   the Rust default stands.
 
 **Top-level export rule** — `swisseph_rs`'s top-level namespace mirrors the
 crate root `pub use` list exactly. Free functions live only in submodules
@@ -55,7 +61,8 @@ is the Rust `Display` output.
 
 **Construction rule** — strict 1:1: `Ephemeris(EphemerisConfig(...))`. No
 kwargs sugar on `Ephemeris`. `EphemerisConfig` is keyword-only, every field
-defaulted to the Rust `Default`, frozen after construction.
+defaulted to the Rust `Default` (except deviation 8), frozen after
+construction.
 
 **GIL rule** — every `Ephemeris` method and the constructor release the GIL
 while Rust runs; pure-math free functions do not.

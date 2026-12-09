@@ -33,11 +33,12 @@ Delta T failures that are not bugs.
 
 In SE3 `SEFLG_MOSEPH` is an alias for the Swiss Ephemeris; C never runs
 Moshier. With no files on the path it uses the compiled-in `sepl_12.se3` +
-`sepl_18.se3` (1200–2400 CE). swisseph-rs keeps a real Moshier as its default
-source, so the tests build every `Ephemeris` through `_cfg()`, which sets
-`EphemerisSource.SWISS` (and requires `swisseph_rs.EMBEDDED_EPHE`). All test
-dates lie inside 1200–2400; a date outside it would need `sepl*.se1`/`.se3`
-files on both sides.
+`sepl_18.se3` (1200–2400 CE). pyswisseph-rs does the same by default
+(CONTEXT.md deviation 8); the tests still build every `Ephemeris` through
+`_cfg()`, which sets `EphemerisSource.SWISS` explicitly and requires
+`swisseph_rs.EMBEDDED_EPHE`, so a slim build cannot quietly compare Moshier.
+All test dates lie inside 1200–2400; a date outside it would need
+`sepl*.se1`/`.se3` files on both sides.
 
 The C side is reset with `set_ephe_path("")` before each test. A non-empty
 `SE_EPHE_PATH` in the environment overrides that in C (not in Rust), so unset

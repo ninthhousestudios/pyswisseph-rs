@@ -2,7 +2,7 @@ import pathlib
 
 import pytest
 
-from swisseph_rs import Ephemeris
+from swisseph_rs import EMBEDDED_EPHE, Ephemeris
 from swisseph_rs.config import AstroModels, DeltaTTable, EphemerisConfig, TopoPosition
 from swisseph_rs.flags import SiderealBits
 from swisseph_rs.types import (
@@ -92,7 +92,10 @@ def test_astro_models_repr():
 
 def test_config_default_matches_rust():
     c = EphemerisConfig()
-    assert c.ephemeris_source == EphemerisSource.MOSHIER
+    # Deviation 8 (CONTEXT.md): SWISS when the embedded ephemeris is compiled
+    # in, else the Rust default (MOSHIER).
+    expected = EphemerisSource.SWISS if EMBEDDED_EPHE else EphemerisSource.MOSHIER
+    assert c.ephemeris_source == expected
     assert c.ephe_path is None
     assert c.jpl_filename is None
     assert c.sidereal_mode is None
@@ -202,7 +205,8 @@ def test_config_custom_fields():
 def test_config_repr():
     r = repr(EphemerisConfig())
     assert "EphemerisConfig" in r
-    assert "EphemerisSource.MOSHIER" in r
+    source = "SWISS" if EMBEDDED_EPHE else "MOSHIER"
+    assert f"ephemeris_source=EphemerisSource.{source}" in r
 
 
 # ---------------------------------------------------------------------------

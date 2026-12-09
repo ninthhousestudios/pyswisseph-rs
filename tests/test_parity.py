@@ -124,8 +124,8 @@ def _c_default_ephemeris():
 
     In SE3 SEFLG_MOSEPH is an alias for the Swiss Ephemeris, so C never runs
     Moshier: with no files it uses the compiled-in sepl_12/sepl_18 data. The
-    Rust side must match with EphemerisSource.SWISS (its default is a real
-    Moshier) -- see _cfg. All TEST_DATES lie inside the 1200-2400 range.
+    Rust side must match with EphemerisSource.SWISS (its default only when
+    the embedded data is compiled in) -- see _cfg. All TEST_DATES lie inside the 1200-2400 range.
     """
     swe.set_ephe_path("")
     yield
