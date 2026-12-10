@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Testing
+
+- Parity oracle bumped to `pyswisseph3` 0.1.1 (C SE3 3.00.01, the version
+  swisseph-rs 0.4.1 ports). New parity tests cover the 3.00.01 changes:
+  heliocentric speeds of fictitious bodies and `heliacal_ut`, including the
+  latitude limit; against 0.1.0 those fail (10 tests). 103/103 pass.
+
 ## 0.3.0 — 2026-12-09
 
 Upgrade to **swisseph-rs 0.4.1**, a port of **Swiss Ephemeris SE3 3.00**

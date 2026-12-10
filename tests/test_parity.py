@@ -194,6 +194,38 @@ class TestCalcUt:
 
 
 # ---------------------------------------------------------------------------
+# Fictitious bodies, heliocentric (C 3.00.01 made the speeds agree with the
+# positions). Only the built-in elements: CUPIDO..ISIS need no seorbel.txt.
+# ---------------------------------------------------------------------------
+
+BUILTIN_FICTITIOUS: list[str] = [
+    "CUPIDO",
+    "HADES",
+    "ZEUS",
+    "KRONOS",
+    "APOLLON",
+    "ADMETOS",
+    "VULKANUS",
+    "POSEIDON",
+    "ISIS",
+]
+
+
+class TestFictitiousHeliocentric:
+    @pytest.mark.parametrize("name", BUILTIN_FICTITIOUS)
+    def test_helctr_speed(self, eph, name: str):
+        ipl = int(getattr(sr.FictitiousBody, name))
+        c = swe.calc_ut(2451545.0, ipl, swe.FLG_SPEED | swe.FLG_HELCTR)
+        rs = eph.calc_ut(
+            2451545.0, sr.Body(ipl), sr.CalcFlags.SPEED | sr.CalcFlags.HELCTR
+        )
+        for i, comp in enumerate(["lon", "lat", "dist"]):
+            assert_close(f"{name} {comp}", c[0][i], rs.data[i], EPS_POSITION)
+        for i, comp in enumerate(["lon_spd", "lat_spd", "dist_spd"], start=3):
+            assert_close(f"{name} {comp}", c[0][i], rs.data[i], EPS_SPEED)
+
+
+# ---------------------------------------------------------------------------
 # Houses across systems and locations
 # ---------------------------------------------------------------------------
 
@@ -368,6 +400,56 @@ class TestRiseSet:
             15.0,
         )
         assert_close(f"{body_name} rise", c[1][0], rs.time, EPS_ITERATIVE)
+
+
+# ---------------------------------------------------------------------------
+# Heliacal events. Planets and Moon only: fixed stars need sefstars.txt.
+# ---------------------------------------------------------------------------
+
+
+class TestHeliacal:
+    GEOPOS = [23.7, 37.98, 100.0]  # Athens
+    ATMO = [1013.25, 15.0, 40.0, 0.0]
+    OBSERVER = [36.0, 1.0, 0.0, 0.0, 0.0, 0.0]
+
+    @pytest.mark.parametrize(
+        "obj,event",
+        [("venus", 1), ("mercury", 2), ("mars", 1), ("moon", 3)],
+    )
+    def test_heliacal_ut(self, eph, obj: str, event: int):
+        c = swe.heliacal_ut(
+            2451545.0, self.GEOPOS, self.ATMO, self.OBSERVER, obj, event, 0
+        )
+        rs = eph.heliacal_ut(
+            2451545.0,
+            self.GEOPOS,
+            self.ATMO,
+            self.OBSERVER,
+            obj,
+            sr.HeliacalEventType(event),
+            sr.CalcFlags(0),
+            sr.HeliacalFlags(0),
+        )
+        rs_times = (rs.start_visible, rs.optimum_visibility, rs.end_visible)
+        for i, comp in enumerate(["start", "optimum", "end"]):
+            assert_close(f"{obj} {comp}", c[i], rs_times[i], EPS_ITERATIVE)
+
+    def test_latitude_limit(self, eph):
+        # C 3.00.01: no heliacal events beyond 90 - obliquity - refraction.
+        geopos = [18.9, 69.6, 10.0]  # Tromsoe
+        with pytest.raises(swe.Error, match="latitude"):
+            swe.heliacal_ut(2451545.0, geopos, self.ATMO, self.OBSERVER, "venus", 1, 0)
+        with pytest.raises(sr.SwissephError, match="latitude"):
+            eph.heliacal_ut(
+                2451545.0,
+                geopos,
+                self.ATMO,
+                self.OBSERVER,
+                "venus",
+                sr.HeliacalEventType(1),
+                sr.CalcFlags(0),
+                sr.HeliacalFlags(0),
+            )
 
 
 # ---------------------------------------------------------------------------

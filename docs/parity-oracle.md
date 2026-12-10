@@ -17,13 +17,14 @@ swisseph-rs golden-testing epsilons listed at the top of the test file.
 
 ## Oracle version
 
-`pyswisseph3` 0.1.0 is C **3.00.00**; swisseph-rs 0.4.1 ports **3.00.01**.
-Between the two tags nothing the suite exercises changes (3.00.01 is
-thread-local storage, a precession-matrix cache, built-in-file handling on
-macOS, heliacal latitude limits and fictitious-body heliocentric speeds;
-`git diff v3.00.00 v3.00.01` in the swisseph3 checkout). If the suite grows to
-cover heliacal events or fictitious bodies, wait for a 3.00.01 `pyswisseph3`
-or expect those to differ.
+`pyswisseph3` 0.1.1 (the `parity` group floor) is C **3.00.01**, the same
+tag swisseph-rs 0.4.1 ports. 0.1.0 was C 3.00.00; the suite covers the
+3.00.01 changes that a Python caller can see, so it fails against 0.1.0:
+
+- `TestFictitiousHeliocentric`: heliocentric speeds of the fictitious bodies
+  with built-in elements (Cupido to Isis; the rest need `seorbel.txt`).
+- `TestHeliacal`: `heliacal_ut` event times for planets and the Moon (fixed
+  stars need `sefstars.txt`), and the error beyond about 66° latitude.
 
 The test module refuses to run against a 2.x oracle (`swe.version` must start
 with `3.`): against C 2.10.x the SE3 changes show up as speed, eclipse and
