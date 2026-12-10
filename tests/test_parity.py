@@ -16,6 +16,8 @@ not invented here. The golden suite uses:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 pytestmark = pytest.mark.parity
@@ -137,6 +139,22 @@ def eph():
     return sr.Ephemeris(_cfg())
 
 
+# sefstars.txt and seorbel.txt from aloistr/swisseph3 tag v3.00.01 (ephe/).
+# No sepl* files here, so planets still come from the built-in data.
+DATA_FILES = Path(__file__).parent / "data" / "ephe"
+
+
+@pytest.fixture()
+def eph_files():
+    """Both sides reading sefstars.txt / seorbel.txt from DATA_FILES."""
+    swe.set_ephe_path(str(DATA_FILES))
+    return sr.Ephemeris(
+        sr.EphemerisConfig(
+            ephemeris_source=sr.EphemerisSource.SWISS, ephe_path=DATA_FILES
+        )
+    )
+
+
 # ---------------------------------------------------------------------------
 # calc_ut: positions and speeds across bodies and dates
 # ---------------------------------------------------------------------------
@@ -195,7 +213,7 @@ class TestCalcUt:
 
 # ---------------------------------------------------------------------------
 # Fictitious bodies, heliocentric (C 3.00.01 made the speeds agree with the
-# positions). Only the built-in elements: CUPIDO..ISIS need no seorbel.txt.
+# positions). Built-in elements (CUPIDO..ISIS); the rest: TestFictitiousFromFile.
 # ---------------------------------------------------------------------------
 
 BUILTIN_FICTITIOUS: list[str] = [
@@ -403,7 +421,7 @@ class TestRiseSet:
 
 
 # ---------------------------------------------------------------------------
-# Heliacal events. Planets and Moon only: fixed stars need sefstars.txt.
+# Heliacal events of planets and the Moon; stars: TestHeliacalStars.
 # ---------------------------------------------------------------------------
 
 
@@ -588,3 +606,96 @@ class TestDeltaT:
         rs_dt = eph.delta_t(jd)
         # Historical Delta T is a model fit; wider tolerance.
         assert_close(f"deltat {label}", c_dt, rs_dt, EPS_ECLIPSE)
+
+
+# ---------------------------------------------------------------------------
+# Data files: sefstars.txt and seorbel.txt (not built into either library)
+# ---------------------------------------------------------------------------
+
+FILE_FICTITIOUS: list[str] = [
+    "NIBIRU",
+    "HARRINGTON",
+    "NEPTUNE_LEVERRIER",
+    "NEPTUNE_ADAMS",
+    "PLUTO_LOWELL",
+    "PLUTO_PICKERING",
+    "VULCAN",
+    "WHITE_MOON",
+    "PROSERPINA",
+    "WALDEMATH",
+]
+
+STARS: list[str] = [
+    "Spica",
+    "Aldebaran",
+    "Sirius",
+    "Regulus",
+    "Algol",
+    ",alTau",
+    ",SgrA*",
+]
+
+
+class TestFictitiousFromFile:
+    @pytest.mark.parametrize("helctr", [False, True], ids=["geo", "helio"])
+    @pytest.mark.parametrize("name", FILE_FICTITIOUS)
+    def test_calc_ut(self, eph_files, name: str, helctr: bool):
+        ipl = int(getattr(sr.FictitiousBody, name))
+        c_fl = swe.FLG_SPEED | (swe.FLG_HELCTR if helctr else 0)
+        rs_fl = sr.CalcFlags.SPEED | (
+            sr.CalcFlags.HELCTR if helctr else sr.CalcFlags(0)
+        )
+        c = swe.calc_ut(2451545.0, ipl, c_fl)
+        rs = eph_files.calc_ut(2451545.0, sr.Body(ipl), rs_fl)
+        for i, comp in enumerate(["lon", "lat", "dist"]):
+            assert_close(f"{name} {comp}", c[0][i], rs.data[i], EPS_POSITION)
+        for i, comp in enumerate(["lon_spd", "lat_spd", "dist_spd"], start=3):
+            assert_close(f"{name} {comp}", c[0][i], rs.data[i], EPS_SPEED)
+
+    def test_without_file_both_raise(self, eph):
+        ipl = int(sr.FictitiousBody.VULCAN)
+        with pytest.raises(swe.Error):
+            swe.calc_ut(2451545.0, ipl, swe.FLG_SPEED)
+        with pytest.raises(sr.SwissephError):
+            eph.calc_ut(2451545.0, sr.Body(ipl), sr.CalcFlags.SPEED)
+
+
+class TestFixedStars:
+    @pytest.mark.parametrize("star", STARS)
+    def test_fixstar2_ut(self, eph_files, star: str):
+        c = swe.fixstar2_ut(star, 2451545.0, swe.FLG_SPEED)
+        rs_name, rs = eph_files.fixstar2_ut(star, 2451545.0, sr.CalcFlags.SPEED)
+        assert c[1] == rs_name
+        for i, comp in enumerate(["lon", "lat", "dist"]):
+            assert_close(f"{star} {comp}", c[0][i], rs.data[i], EPS_POSITION)
+        for i, comp in enumerate(["lon_spd", "lat_spd", "dist_spd"], start=3):
+            assert_close(f"{star} {comp}", c[0][i], rs.data[i], EPS_SPEED)
+
+    def test_without_file_both_raise(self, eph):
+        with pytest.raises(swe.Error):
+            swe.fixstar2_ut("Algol", 2451545.0, swe.FLG_SPEED)
+        with pytest.raises(sr.SwissephError):
+            eph.fixstar2_ut("Algol", 2451545.0, sr.CalcFlags.SPEED)
+
+
+class TestHeliacalStars:
+    @pytest.mark.parametrize(
+        "star,event",
+        [("sirius", 1), ("sirius", 2), ("aldebaran", 1), ("spica", 2), ("regulus", 1)],
+    )
+    def test_heliacal_ut(self, eph_files, star: str, event: int):
+        geo, atmo, obs = TestHeliacal.GEOPOS, TestHeliacal.ATMO, TestHeliacal.OBSERVER
+        c = swe.heliacal_ut(2451545.0, geo, atmo, obs, star, event, 0)
+        rs = eph_files.heliacal_ut(
+            2451545.0,
+            geo,
+            atmo,
+            obs,
+            star,
+            sr.HeliacalEventType(event),
+            sr.CalcFlags(0),
+            sr.HeliacalFlags(0),
+        )
+        rs_times = (rs.start_visible, rs.optimum_visibility, rs.end_visible)
+        for i, comp in enumerate(["start", "optimum", "end"]):
+            assert_close(f"{star} {comp}", c[i], rs_times[i], EPS_ITERATIVE)

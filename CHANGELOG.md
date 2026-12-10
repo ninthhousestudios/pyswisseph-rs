@@ -7,7 +7,11 @@
 - Parity oracle bumped to `pyswisseph3` 0.1.1 (C SE3 3.00.01, the version
   swisseph-rs 0.4.1 ports). New parity tests cover the 3.00.01 changes:
   heliocentric speeds of fictitious bodies and `heliacal_ut`, including the
-  latitude limit; against 0.1.0 those fail (10 tests). 103/103 pass.
+  latitude limit; against 0.1.0 those fail (10 tests).
+- Parity coverage for the data files neither library builds in, with
+  `sefstars.txt` / `seorbel.txt` from swisseph3 v3.00.01 vendored under
+  `tests/data/ephe/`: fixed stars (`fixstar2_ut`), heliacal events of stars,
+  and the file-only fictitious bodies. 137/137 pass.
 
 ## 0.3.0 — 2026-12-09
 

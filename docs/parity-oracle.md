@@ -21,10 +21,22 @@ swisseph-rs golden-testing epsilons listed at the top of the test file.
 tag swisseph-rs 0.4.1 ports. 0.1.0 was C 3.00.00; the suite covers the
 3.00.01 changes that a Python caller can see, so it fails against 0.1.0:
 
-- `TestFictitiousHeliocentric`: heliocentric speeds of the fictitious bodies
-  with built-in elements (Cupido to Isis; the rest need `seorbel.txt`).
-- `TestHeliacal`: `heliacal_ut` event times for planets and the Moon (fixed
-  stars need `sefstars.txt`), and the error beyond about 66° latitude.
+- `TestFictitiousHeliocentric` / `TestFictitiousFromFile`: heliocentric
+  speeds of the fictitious bodies.
+- `TestHeliacal` / `TestHeliacalStars`: `heliacal_ut` event times, and the
+  error beyond about 66° latitude.
+
+## Data files: sefstars.txt and seorbel.txt
+
+Neither C SE3 nor swisseph-rs builds in the fixed-star catalog or the
+fictitious-body elements beyond Cupido–Isis. `tests/data/ephe/` holds
+`sefstars.txt` and `seorbel.txt` from `aloistr/swisseph3` tag v3.00.01
+(`ephe/`), and the `eph_files` fixture points both sides at that directory
+(`set_ephe_path` in C, `EphemerisConfig(ephe_path=...)` in Rust). The
+directory has no `sepl*` files, so planets still come from the built-in data.
+Without the files both sides raise for a catalog star or a file-only
+fictitious body; the suite checks that too. These files are test data only;
+the wheel does not ship them.
 
 The test module refuses to run against a 2.x oracle (`swe.version` must start
 with `3.`): against C 2.10.x the SE3 changes show up as speed, eclipse and
